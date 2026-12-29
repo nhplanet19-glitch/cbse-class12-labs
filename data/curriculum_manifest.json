@@ -518,9 +518,9 @@
         }
       ],
       "simulation_archetype": "ac-rl-inductor-core-slider",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 2 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 7/7 interactive checks green (AC/DC toggle, iron core +20%, log Z/X_L/phi, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T07:52:48Z"
     },
     {
       "id": "phy-aa02",
@@ -586,9 +586,9 @@
         }
       ],
       "simulation_archetype": "digital-multimeter-probe-bench",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 2 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (DMM dial modes, jack/safety detection, log, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T07:52:48Z"
     },
     {
       "id": "phy-aa03",
@@ -654,9 +654,9 @@
         }
       ],
       "simulation_archetype": "parallel-household-wiring-fuse-lab",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 2 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 7/7 interactive checks green (S1/S2/S3 switches, short-circuit fuse blow & reset, log, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T07:52:48Z"
     },
     {
       "id": "phy-aa04",
@@ -716,9 +716,9 @@
         }
       ],
       "simulation_archetype": "schematic-circuit-assembler",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 2 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (Verify Circuit validator, Bench/Schematic toggle, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T07:52:48Z"
     },
     {
       "id": "phy-aa05",
@@ -785,9 +785,9 @@
         }
       ],
       "simulation_archetype": "potentiometer-voltage-gradient-bench",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 2 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (jockey step V(l), steady-current log, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T07:52:48Z"
     },
     {
       "id": "phy-aa06",
@@ -847,9 +847,9 @@
         }
       ],
       "simulation_archetype": "circuit-fault-finder-interactive",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 2 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (faulty circuit fix, challenge switch, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T07:52:48Z"
     },
     {
       "id": "phy-b01",

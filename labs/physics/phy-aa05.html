@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-AA5 — Potential Drop vs Length of Wire | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-aa05.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <section class="phy-toolbar" aria-label="Wire Configuration">
+      <div class="phy-toolbar-group">
+        <label for="wireSelect" class="sr-only">Uniform Wire Preset</label>
+        <select id="wireSelect" class="phy-select" aria-label="Select uniform wire preset">
+          <option value="w4">Constantan Wire (R_w = 4.0 Ω / 100 cm)</option>
+          <option value="w5">Nichrome Wire (R_w = 5.0 Ω / 100 cm)</option>
+          <option value="w8">Manganin Wire (R_w = 8.0 Ω / 100 cm)</option>
+          <option value="random">Exam Unknown Wire (Random R_w)</option>
+        </select>
+      </div>
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Lab Noise">±1.5% Lab Noise</span>
+        </button>
+        <button type="button" id="btnLoading" class="phy-toggle" aria-pressed="false" title="Include finite voltmeter resistance R_V = 10 kΩ">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="R_V = 10 kΩ Loading" data-hi="R_V Loading">R_V = 10 kΩ Loading</span>
+        </button>
+        <button type="button" id="btnKeyK" class="phy-toggle toggle-success" aria-pressed="true">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="keyKLabel">Key K: Closed</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Wooden Potentiometer Wire Bench + Loupe + Live Gradient -->
+      <div class="phy-col">
+        <section class="card" aria-label="Uniform Resistance Wire Apparatus">
+          <div class="card-header">
+            <h2 class="card-title" data-en="100 cm Uniform Wire &amp; Jockey" data-hi="100 cm Wire aur Jockey">100 cm Uniform Wire &amp; Jockey</h2>
+            <span class="badge" id="steadyBadge" style="font-family:var(--font-mono);">I = 0.250 A</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="wireCanvas" class="drag-surface" width="960" height="540" aria-label="Interactive uniform wire apparatus with draggable jockey clip"></canvas>
+            <div class="apparatus-hint-pill" data-en="Drag jockey clip along 0–100 cm wire" data-hi="Jockey clip ko 0–100 cm wire par drag karein">Drag jockey clip along 0–100 cm wire</div>
+          </div>
+
+          <div class="step-controls" aria-label="Jockey position step controls">
+            <div class="step-btn-row">
+              <button type="button" class="step-btn" data-step="-5">−5</button>
+              <button type="button" class="step-btn" data-step="-1">−1</button>
+              <div class="readout-pill" aria-live="polite">
+                <span class="lbl">l =</span>
+                <span class="val" id="liveLength">40.0 cm</span>
+              </div>
+              <button type="button" class="step-btn" data-step="1">+1</button>
+              <button type="button" class="step-btn" data-step="5">+5</button>
+            </div>
+          </div>
+
+          <div class="instrument-row">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Scale Magnifier Loupe" data-hi="Scale Zoom Loupe">Scale Magnifier Loupe</span>
+                <span class="badge" style="font-family:var(--font-mono);">LC 0.5 cm</span>
+              </div>
+              <div id="loupeMount" class="loupe-mount"></div>
+            </div>
+            <div class="instrument-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Potential Gradient (k)" data-hi="Potential Gradient (k)">Potential Gradient (k)</span>
+                <span class="badge" id="kUnitBadge">V / cm</span>
+              </div>
+              <div class="stats-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0;">
+                <div class="stat-tile is-accent">
+                  <span class="k">k (V/cm)</span>
+                  <span class="v" id="statKcm">0.0100</span>
+                </div>
+                <div class="stat-tile is-success">
+                  <span class="k">k (V/m)</span>
+                  <span class="v" id="statKm">1.000</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="k">Wire Drop V_AC</span>
+                  <span class="v" id="statVac">1.00 V</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="k">Wire R_w</span>
+                  <span class="v" id="statRw">4.0 Ω</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Supply / Rheostat + Readouts + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="Steady Current Controls">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Battery, Rheostat &amp; Meters" data-hi="Battery, Rheostat aur Meters">Battery, Rheostat &amp; Meters</h2>
+            <span class="badge" data-en="Keep I Steady!" data-hi="I Constant Rakhein!">Keep I Steady!</span>
+          </div>
+
+          <div class="ctrl-grid-2">
+            <div class="ctrl-field">
+              <label for="emfSelect">Battery EMF (E)</label>
+              <select id="emfSelect" class="phy-select">
+                <option value="2">2.0 V DC Cell</option>
+                <option value="4" selected>4.0 V Battery Eliminator</option>
+              </select>
+            </div>
+            <div class="ctrl-field">
+              <label for="meterRangeSelect">Voltmeter Range</label>
+              <select id="meterRangeSelect" class="phy-select">
+                <option value="3" selected>0 – 3.0 V</option>
+                <option value="5">0 – 5.0 V</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rheo-box">
+            <label for="rheoSlider">
+              <span>Rheostat Resistance (R<sub>rh</sub>)</span>
+              <strong id="rheoVal" style="font-family:var(--font-mono);color:var(--accent);">11.5 Ω</strong>
+            </label>
+            <input type="range" id="rheoSlider" min="1" max="30" step="0.5" value="11.5" aria-label="Adjust rheostat resistance">
+          </div>
+
+          <div id="driftWarn" class="drift-warn hidden" role="alert">
+            Current changed mid-run! Restore initial steady current I or clear table so V ∝ l remains valid.
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">Ammeter (I)</span>
+              <span class="v" id="meterI">0.250 A</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Voltmeter V(l)</span>
+              <span class="v" id="meterV">0.400 V</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Live V / l</span>
+              <span class="v" id="meterRatio">0.0100</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log (l, V)" data-hi="+ Reading Darj Karein">+ Log (l, V)</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Linear Graph: V vs l" data-hi="Graph: V vs l">Linear Graph: V vs l</h2>
+          <span class="badge">Slope k = ΔV/Δl</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula &amp; Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula &amp; Precautions</h2>
+          <span class="badge">Potential Gradient</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary"></p>
+        <div class="formula-box">
+          <div><strong>Steady Current</strong>: &nbsp;V ∝ l &nbsp;⇒&nbsp; V = k × l</div>
+          <div><strong>Gradient</strong>: &nbsp;k = V / l = I × (R<sub>w</sub> / 100) &nbsp;(V/cm)</div>
+          <div><strong>In SI</strong>: &nbsp;k<sub>SI</sub> = k × 100 &nbsp;(V/m)</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Potential gradient circuit schematic"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-aa05.js"></script>
+</body>
+</html>

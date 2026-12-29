@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-AA4 — Assemble Components of an Electrical Circuit | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-aa04.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Configuration Toolbar -->
+    <section class="phy-toolbar" aria-label="Circuit Assembly Configuration">
+      <div class="phy-toolbar-group">
+        <label for="blueprintSelect" class="sr-only">Circuit Blueprint</label>
+        <select id="blueprintSelect" class="phy-select" aria-label="Select circuit blueprint">
+          <option value="ohms">Blueprint: Ohm's Law Verification (R = 5 Ω)</option>
+          <option value="series">Blueprint: Series Resistors Divider (4 Ω + 6 Ω)</option>
+          <option value="parallel">Blueprint: Parallel Branch Check (6 Ω ∥ 6 Ω)</option>
+        </select>
+
+        <div class="pill-group" role="tablist" aria-label="Workbench View">
+          <button type="button" class="pill is-active" id="btnViewBench" role="tab" aria-selected="true"
+                  data-en="Wooden Bench" data-hi="Lab Bench">Wooden Bench</button>
+          <button type="button" class="pill" id="btnViewSchematic" role="tab" aria-selected="false"
+                  data-en="NCERT Schematic" data-hi="NCERT Diagram">NCERT Schematic</button>
+        </div>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnKeyK" class="phy-toggle toggle-success" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="keyKLabel">Key K: Open</span>
+        </button>
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Noise">±1.5% Lab Noise</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Interactive Wiring Bench -->
+      <div class="phy-col">
+        <section class="card" aria-label="Interactive Circuit Wiring Bench">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Interactive Wiring Workbench" data-hi="Circuit Wiring Bench">Interactive Wiring Workbench</h2>
+            <span class="status-pill is-warn" id="statusPill">OPEN CIRCUIT</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="circuitCanvas" class="drag-surface" width="960" height="520"
+                    aria-label="Interactive circuit board with tappable brass terminals for battery, key, rheostat, resistor, ammeter, and voltmeter"></canvas>
+          </div>
+          <div class="apparatus-hint-strip" id="canvasHint"
+               data-en="Tap one terminal, then tap another to connect a jumper wire · Rheostat needs 1 bottom fixed (A/B) + 1 top slider (S)"
+               data-hi="Ek terminal tap karein phir doosra tap karein wire jodne ke liye · Rheostat mein 1 neeche (A/B) + 1 upar slider (S) jodein">
+            Tap one terminal, then tap another to connect a jumper wire · Rheostat needs 1 bottom fixed (A/B) + 1 top slider (S)
+          </div>
+
+          <!-- Wiring Action Buttons -->
+          <div class="wire-actions">
+            <button type="button" id="btnVerify" class="btn btn-primary"
+                    data-en="Verify Circuit" data-hi="Circuit Check Karein">Verify Circuit</button>
+            <button type="button" id="btnUndoWire" class="btn btn-secondary"
+                    data-en="Undo Wire" data-hi="Last Wire Hatayein">Undo Wire</button>
+            <button type="button" id="btnClearWires" class="btn btn-secondary"
+                    data-en="Clear All" data-hi="Sab Hatayein">Clear All</button>
+            <button type="button" id="btnAutoWire" class="btn btn-ghost callout-guide"
+                    data-en="Auto-Wire Blueprint" data-hi="Auto-Wire">Auto-Wire Blueprint</button>
+          </div>
+
+          <!-- Quick Demo Fault Injectors (to explore wrong wiring behavior) -->
+          <div class="fault-strip callout-guide">
+            <span class="fault-label" data-en="Try Common Mistake:" data-hi="Galti Test Karein:">Try Common Mistake:</span>
+            <div class="fault-btns">
+              <button type="button" class="btn btn-sm btn-ghost" id="btnDemoVSeries"
+                      data-en="V in Series" data-hi="V Series">V in Series</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnDemoRevPol"
+                      data-en="Reversed ±" data-hi="Ulta ±">Reversed ±</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnDemoRhFixed"
+                      data-en="Rheostat Fixed" data-hi="Rheostat Fixed">Rheostat Fixed</button>
+            </div>
+          </div>
+
+          <!-- Power & Rheostat Controls -->
+          <div class="control-row">
+            <div class="slider-box">
+              <div class="slider-head">
+                <label for="emfSlider" data-en="Battery Eliminator EMF (E)" data-hi="Battery Voltage (E)">Battery Eliminator EMF (E)</label>
+                <strong id="emfReadout">6.0 V</strong>
+              </div>
+              <input type="range" id="emfSlider" min="2" max="12" step="1" value="6" class="phy-range">
+            </div>
+            <div class="slider-box">
+              <div class="slider-head">
+                <label for="rhSlider" data-en="Rheostat Slider (R_rh)" data-hi="Rheostat (R_rh)">Rheostat Slider (R_rh)</label>
+                <strong id="rhReadout">8.0 Ω</strong>
+              </div>
+              <input type="range" id="rhSlider" min="0" max="20" step="0.5" value="8" class="phy-range">
+            </div>
+          </div>
+
+          <!-- Live Diagnostics Panel -->
+          <div id="diagnosticBox" class="diagnostic-box is-warn" role="status" aria-live="polite">
+            <strong id="diagTitle">Circuit Incomplete</strong>
+            <ul id="diagList" class="diag-list">
+              <li>Wire all components matching the selected blueprint, then close Key K.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Guided Mode Procedure Checklist -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Assembly Checklist" data-hi="Kaise Karein">Assembly Checklist</h2>
+            <span class="badge" id="guideBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Meter Readouts + ObsTable + Wires -->
+      <div class="phy-col">
+        <section class="card" aria-label="Live Meter Readouts">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Live Meters & Logging" data-hi="Live Reading & Logging">Live Meters &amp; Logging</h2>
+            <span class="badge" id="wireCountBadge">0 wires</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">Ammeter I</span>
+              <span class="v" id="statI">0.00 A</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">Voltmeter V</span>
+              <span class="v" id="statV">0.00 V</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">R = V / I</span>
+              <span class="v" id="statR">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary"
+                    data-en="+ Log (V, I)" data-hi="+ Reading Darj Karein">+ Log (V, I)</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary"
+                    data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&amp;As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary"
+                    data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+
+          <div class="wire-list-wrap">
+            <div class="wire-list-head" data-en="Connected Wires (tap × to remove):" data-hi="Jude hue Wires (× se hatayein):">Connected Wires (tap × to remove):</div>
+            <div id="wireChips" class="wire-chips"></div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: PlotEngine + Theory -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="V vs I Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="V vs I Verification Plot" data-hi="V vs I Graph">V vs I Verification Plot</h2>
+          <span class="badge">Slope = R</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Wiring Rules & Precautions" data-hi="Rules aur Savdhaniyan">Wiring Rules &amp; Precautions</h2>
+          <span class="badge">NCERT Sec A</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Ammeter (A)</strong>: Always in <strong>SERIES</strong> (+ to battery +)</div>
+          <div><strong>Voltmeter (V)</strong>: Always in <strong>PARALLEL</strong> across R (+ to +)</div>
+          <div><strong>Rheostat (Rh)</strong>: Use 1 bottom fixed (A/B) + top slider (S)</div>
+        </div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-aa04.js"></script>
+</body>
+</html>

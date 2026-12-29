@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-AA1 — Resistance &amp; Impedance of an Inductor | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-aa01.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <section class="phy-toolbar" aria-label="Inductor Configuration">
+      <div class="phy-toolbar-group">
+        <label for="coilSelect" class="sr-only">Inductor Coil Preset</label>
+        <select id="coilSelect" class="phy-select" aria-label="Select inductor coil preset">
+          <option value="small">Small Lab Coil (R = 12 Ω, L₀ = 25 mH)</option>
+          <option value="heavy">Heavy Solenoid (R = 18 Ω, L₀ = 45 mH)</option>
+          <option value="random">Exam Unknown Coil (Random R &amp; L₀)</option>
+        </select>
+      </div>
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Lab Noise">±1.5% Lab Noise</span>
+        </button>
+        <button type="button" id="btnKeyK" class="phy-toggle toggle-success" aria-pressed="true">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="keyKLabel">Power Key K: Closed</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Interactive Solenoid + Soft Iron Core + Phasor Diagram -->
+      <div class="phy-col">
+        <section class="card" aria-label="Interactive Inductor Solenoid">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Copper Solenoid &amp; Soft Iron Core" data-hi="Copper Solenoid aur Iron Core">Copper Solenoid &amp; Soft Iron Core</h2>
+            <span class="badge" id="supplyBadge">AC · 50 Hz · 12 V</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="coilCanvas" class="drag-surface" width="960" height="540" aria-label="Interactive solenoid coil with draggable laminated soft iron core"></canvas>
+            <div class="apparatus-hint-pill" data-en="Drag iron core left/right inside coil" data-hi="Iron core ko coil ke andar drag karein">Drag iron core left/right inside coil</div>
+          </div>
+
+          <div class="step-controls" aria-label="Core insertion precision controls">
+            <div class="step-btn-row">
+              <button type="button" class="step-btn" data-step="-20">−20%</button>
+              <button type="button" class="step-btn" data-step="-5">−5%</button>
+              <div class="readout-pill" aria-live="polite">
+                <span class="lbl">Core =</span>
+                <span class="val" id="liveCorePct">0%</span>
+              </div>
+              <button type="button" class="step-btn" data-step="5">+5%</button>
+              <button type="button" class="step-btn" data-step="20">+20%</button>
+            </div>
+          </div>
+
+          <!-- Phasor Diagram & Live Impedance Breakdown -->
+          <div class="phasor-wrap">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Impedance Phasor Triangle" data-hi="Phasor Triangle (R, Xₗ, Z)">Impedance Phasor Triangle</span>
+                <span class="badge" id="phaseBadge" style="font-family:var(--font-mono);">φ = 0.0°</span>
+              </div>
+              <canvas id="phasorCanvas" width="300" height="200" aria-label="Phasor diagram showing R, XL, Z, and phase lag phi"></canvas>
+            </div>
+
+            <div class="instrument-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Live RL Metrics" data-hi="Live RL Values">Live RL Metrics</span>
+                <span class="badge" id="pfBadge" style="font-family:var(--font-mono);">cos φ = 1.00</span>
+              </div>
+              <div class="stats-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0;">
+                <div class="stat-tile">
+                  <span class="k">Inductance L</span>
+                  <span class="v" id="statL">25.0 mH</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="k">Reactance X<sub>L</sub></span>
+                  <span class="v" id="statXL">7.85 Ω</span>
+                </div>
+                <div class="stat-tile is-accent">
+                  <span class="k">DC Resistance R</span>
+                  <span class="v" id="statR">12.00 Ω</span>
+                </div>
+                <div class="stat-tile is-success">
+                  <span class="k">Impedance Z</span>
+                  <span class="v" id="statZ">14.34 Ω</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Supply Controls + Meters + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="Power Supply and Meter Readings">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Supply Source &amp; Meters" data-hi="DC / AC Supply aur Meters">Supply Source &amp; Meters</h2>
+            <span class="badge" id="modeTagBadge">AC Mode</span>
+          </div>
+
+          <div class="supply-bar" role="group" aria-label="Select DC or AC supply">
+            <button type="button" class="supply-btn" data-supply="dc" aria-pressed="false">
+              <span>DC Supply</span>
+              <span class="sub">f = 0 Hz (Measure R)</span>
+            </button>
+            <button type="button" class="supply-btn" data-supply="ac" aria-pressed="true">
+              <span>AC Supply</span>
+              <span class="sub">50/60 Hz (Measure Z)</span>
+            </button>
+          </div>
+
+          <div class="ctrl-grid-2">
+            <div class="ctrl-field">
+              <label for="voltSelect">Source Voltage (RMS / DC)</label>
+              <select id="voltSelect" class="phy-select">
+                <option value="6">6.0 V (Low Voltage)</option>
+                <option value="9">9.0 V</option>
+                <option value="12" selected>12.0 V (Step-Down)</option>
+              </select>
+            </div>
+            <div class="ctrl-field">
+              <label for="freqSelect">AC Mains Frequency</label>
+              <select id="freqSelect" class="phy-select">
+                <option value="50" selected>50 Hz (India)</option>
+                <option value="60">60 Hz (US)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">Voltmeter (V)</span>
+              <span class="v" id="meterV">12.00 V</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Ammeter (I)</span>
+              <span class="v" id="meterI">0.84 A</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k" id="ratioLabel">V / I (Z)</span>
+              <span class="v" id="meterRatio">14.34 Ω</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Reading" data-hi="+ Reading Darj Karein">+ Log Reading</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Impedance &amp; Current vs Core %" data-hi="Z aur I_AC vs Core %">Impedance &amp; Current vs Core %</h2>
+          <div class="pill-group" role="tablist" aria-label="Graph Mode">
+            <button type="button" class="pill is-active" id="tabPlotZ" role="tab" aria-selected="true">Z vs Core %</button>
+            <button type="button" class="pill" id="tabPlotI" role="tab" aria-selected="false">I_AC vs Core %</button>
+          </div>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula &amp; Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula &amp; Precautions</h2>
+          <span class="badge">RL AC Circuit</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary"></p>
+        <div class="formula-box">
+          <div><strong>DC Mode</strong> (f = 0): &nbsp;R = V<sub>DC</sub> / I<sub>DC</sub></div>
+          <div><strong>AC Mode</strong>: &nbsp;Z = V<sub>AC</sub> / I<sub>AC</sub> = √(R² + X<sub>L</sub>²)</div>
+          <div><strong>Reactance</strong>: &nbsp;X<sub>L</sub> = 2πfL = √(Z² − R²)</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="RL Inductor AC/DC circuit diagram"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-aa01.js"></script>
+</body>
+</html>

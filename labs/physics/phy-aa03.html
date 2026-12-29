@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-AA3 — Household Circuit (3 Bulbs, Switches & Fuse) | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-aa03.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Mandatory Educational Safety Banner -->
+    <div class="mains-safety-banner" role="note">
+      <strong>⚠ Safety Notice:</strong> Educational 220 V / 50 Hz simulation only — <em>never touch or experiment on real household mains wiring.</em>
+    </div>
+
+    <!-- Top Quick Bar -->
+    <section class="phy-toolbar" aria-label="Household Circuit Settings">
+      <div class="phy-toolbar-group">
+        <label class="inline-field">
+          <span>Supply</span>
+          <select id="supplySelect" class="phy-select phy-select-sm" aria-label="AC mains supply voltage">
+            <option value="220" selected>220 V / 50 Hz (India)</option>
+            <option value="230">230 V / 50 Hz (Std.)</option>
+          </select>
+        </label>
+        <label class="inline-field">
+          <span>Main Fuse</span>
+          <select id="fuseSelect" class="phy-select phy-select-sm" aria-label="Main fuse current rating">
+            <option value="1">1 A Fuse</option>
+            <option value="2" selected>2 A Fuse</option>
+            <option value="5">5 A Fuse</option>
+            <option value="10">10 A Fuse</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnShortCircuit" class="btn btn-danger btn-sm">⚡ Trigger Short Circuit</button>
+        <button type="button" id="btnReplaceFuse" class="btn btn-success btn-sm">🔧 Replace Fuse</button>
+      </div>
+    </section>
+
+    <!-- Fault / Wiring Alert -->
+    <div id="faultAlert" class="fault-alert hidden" role="alert" aria-live="assertive"></div>
+
+    <div class="phy-split">
+      <!-- LEFT: Wooden Distribution Board Canvas + Switches -->
+      <div class="phy-col">
+        <section class="card" aria-label="Household Distribution Board">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Domestic Distribution Board" data-hi="Household Distribution Board">Domestic Distribution Board</h2>
+            <span class="badge badge-mono" id="fuseStatusBadge">Fuse: INTACT (2 A)</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="boardCanvas" width="960" height="500" aria-label="Wooden household distribution board with fuse, live and neutral wires, 3 switches and 3 bulbs"></canvas>
+            <div class="apparatus-hint-pill" data-en="Live (Red) · Neutral (Blue) · Parallel branches" data-hi="Live (Red) · Neutral (Blue) · Parallel branches">Live (Red) · Neutral (Blue) · Parallel branches</div>
+          </div>
+
+          <!-- Independent Tactile SPST Switches -->
+          <div class="switches-grid" role="group" aria-label="Branch switches">
+            <div class="switch-card">
+              <div class="switch-head">
+                <strong>Bulb B₁</strong>
+                <select id="p1Select" class="phy-select phy-select-xs" aria-label="Bulb 1 wattage">
+                  <option value="40" selected>40 W</option>
+                  <option value="60">60 W</option>
+                  <option value="100">100 W</option>
+                </select>
+              </div>
+              <button type="button" id="sw1" class="switch-btn is-on" aria-pressed="true">S₁: ON</button>
+              <span class="branch-i" id="i1Val">0.18 A</span>
+            </div>
+
+            <div class="switch-card">
+              <div class="switch-head">
+                <strong>Bulb B₂</strong>
+                <select id="p2Select" class="phy-select phy-select-xs" aria-label="Bulb 2 wattage">
+                  <option value="60" selected>60 W</option>
+                  <option value="100">100 W</option>
+                  <option value="200">200 W</option>
+                </select>
+              </div>
+              <button type="button" id="sw2" class="switch-btn is-on" aria-pressed="true">S₂: ON</button>
+              <span class="branch-i" id="i2Val">0.27 A</span>
+            </div>
+
+            <div class="switch-card">
+              <div class="switch-head">
+                <strong>Bulb B₃</strong>
+                <select id="p3Select" class="phy-select phy-select-xs" aria-label="Bulb 3 wattage">
+                  <option value="100" selected>100 W</option>
+                  <option value="200">200 W</option>
+                  <option value="500">500 W</option>
+                </select>
+              </div>
+              <button type="button" id="sw3" class="switch-btn is-on" aria-pressed="true">S₃: ON</button>
+              <span class="branch-i" id="i3Val">0.45 A</span>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">Total Current I<sub>tot</sub></span>
+              <span class="v" id="statItot">0.91 A</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Total Power P<sub>tot</sub></span>
+              <span class="v" id="statPtot">200 W</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Fuse Margin</span>
+              <span class="v" id="statMargin">45%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Steps -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT: Wire-It Workbench + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="Wire-It Configuration">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step 1 · Wire-It Configuration" data-hi="Step 1 · Wiring Setup">Step 1 · Wire-It Configuration</h2>
+            <span class="badge" id="wiringStatusBadge">✓ Valid Parallel</span>
+          </div>
+
+          <div class="wire-config-list">
+            <div class="wire-cfg-item">
+              <span class="cfg-lbl">Main Fuse Line:</span>
+              <div class="pill-group" role="group" aria-label="Fuse wire placement">
+                <button type="button" class="pill is-active" id="fuseLive" aria-pressed="true">Live (Red)</button>
+                <button type="button" class="pill" id="fuseNeutral" aria-pressed="false">Neutral (Blue)</button>
+              </div>
+            </div>
+
+            <div class="wire-cfg-item">
+              <span class="cfg-lbl">Switches (S₁–S₃):</span>
+              <div class="pill-group" role="group" aria-label="Switch wire placement">
+                <button type="button" class="pill is-active" id="swLive" aria-pressed="true">Live (Red)</button>
+                <button type="button" class="pill" id="swNeutral" aria-pressed="false">Neutral (Blue)</button>
+              </div>
+            </div>
+
+            <div class="wire-cfg-item">
+              <span class="cfg-lbl">Bulb Topology:</span>
+              <div class="pill-group" role="group" aria-label="Bulb wiring topology">
+                <button type="button" class="pill is-active" id="topoParallel" aria-pressed="true">Parallel</button>
+                <button type="button" class="pill" id="topoSeries" aria-pressed="false">Series</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Load State" data-hi="+ Reading Darj Karein">+ Log Load State</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <!-- Observation Table -->
+        <section class="card" aria-label="Household Load Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Load & Fuse Observation Table" data-hi="Observation Table">Load & Fuse Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Current Bar Chart + Theory -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Branch and Total Current Chart">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Current Load vs Fuse Rating" data-hi="Current vs Fuse Graph">Current Load vs Fuse Rating</h2>
+          <span class="badge badge-mono" id="chartBadge">I_tot vs Fuse</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Color Code & Precautions" data-hi="Theory aur Savdhaniyan">Theory, Color Code & Precautions</h2>
+          <span class="badge">Parallel Circuit</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Branch Current:</strong> I<sub>i</sub> = P<sub>i</sub> / V<sub>supply</sub></div>
+          <div><strong>Total Current:</strong> I<sub>total</sub> = I₁ + I₂ + I₃</div>
+          <div><strong>Color Code:</strong> Live = Red/Brown · Neutral = Blue/Black · Earth = Green</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Household parallel circuit schematic"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-aa03.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-AA6 — Draw and Correct a Faulty Open Circuit Diagram | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-aa06.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Challenge Toolbar -->
+    <section class="phy-toolbar" aria-label="Faulty Circuit Challenge Controls">
+      <div class="phy-toolbar-group">
+        <label for="challengeSelect" class="sr-only">Select Faulty Circuit Challenge</label>
+        <select id="challengeSelect" class="phy-select" aria-label="Select faulty circuit challenge">
+          <option value="0">Challenge 1: Voltmeter in Series</option>
+          <option value="1">Challenge 2: Ammeter in Parallel</option>
+          <option value="2">Challenge 3: Reversed (+/−) Polarity</option>
+          <option value="3">Challenge 4: Rheostat Fixed (A–B)</option>
+          <option value="4">Challenge 5 (Hard): V in Series + Reversed A</option>
+          <option value="5">Challenge 6 (Board Exam): All 4 Traps + Key</option>
+        </select>
+
+        <button type="button" id="btnRandomChallenge" class="btn btn-secondary"
+                data-en="Random Challenge" data-hi="Random Sawaal">Random Challenge</button>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <span class="score-pill" id="scorePill">Solved: 0 / 6</span>
+        <span class="status-pill is-error" id="solverPill">FAULTY (ERROR)</span>
+      </div>
+    </section>
+
+    <!-- Main Split: Interactive Schematics (Left) + Fix Controls & Audit (Right) -->
+    <div class="phy-split">
+      <div class="phy-col">
+        <section class="card" aria-label="Faulty vs Corrected Circuit Diagram">
+          <div class="card-header">
+            <h2 class="card-title" id="challengeTitle">Challenge 1: Voltmeter in Series</h2>
+            <span class="badge" id="faultCountBadge">1 fault</span>
+          </div>
+
+          <div class="diagram-pair">
+            <div class="diagram-panel is-faulty">
+              <div class="diagram-head">
+                <span class="diagram-label" data-en="Given Diagram (Faulty)" data-hi="Diya Gaya Diagram (Galat)">Given Diagram (Faulty)</span>
+                <span class="diag-chip is-bad">BEFORE</span>
+              </div>
+              <div id="faultySvgWrap" class="svg-stage" aria-label="Faulty NCERT open circuit diagram"></div>
+            </div>
+
+            <div class="diagram-panel" id="correctedPanel">
+              <div class="diagram-head">
+                <span class="diagram-label" data-en="Your Corrected Diagram" data-hi="Aapka Sahi Diagram">Your Corrected Diagram</span>
+                <span class="diag-chip" id="afterChip">AFTER</span>
+              </div>
+              <div id="correctedSvgWrap" class="svg-stage" aria-label="Corrected NCERT open circuit diagram"></div>
+            </div>
+          </div>
+
+          <div class="apparatus-hint-strip"
+               data-en="Spot every trap in the Given Diagram, then apply the matching fixes on the right until the solver turns VALID."
+               data-hi="Diye gaye diagram ki saari galtiyan pakdein aur right side se fix lagayein jab tak solver VALID na ho jaye.">
+            Spot every trap in the Given Diagram, then apply the matching fixes on the right until the solver turns VALID.
+          </div>
+
+          <!-- Live Simulated Nodal Readout -->
+          <div class="stats-strip" style="margin-top:12px;">
+            <div class="stat-tile">
+              <span class="k">Before: I (A)</span>
+              <span class="v is-bad-val" id="beforeI">0.00 A</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Before: V (V)</span>
+              <span class="v is-bad-val" id="beforeV">6.00 V</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">After: I (A)</span>
+              <span class="v" id="afterI">0.00 A</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">After: V (V)</span>
+              <span class="v" id="afterV">0.00 V</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Explanation Card -->
+        <section class="card callout-guide" aria-label="Diagnosis Hint">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Why It Fails (Guided Hint)" data-hi="Yeh Kyun Fail Hai (Hint)">Why It Fails (Guided Hint)</h2>
+            <span class="badge">Circuit Physics</span>
+          </div>
+          <p id="hintText" class="hint-copy"></p>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Interactive Fix Panel + Audit Log -->
+      <div class="phy-col">
+        <section class="card" aria-label="Interactive Repair Workbench">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Fix Every Faulty Component" data-hi="Galtiyan Theek Karein">Fix Every Faulty Component</h2>
+            <span class="badge">Tap to Fix</span>
+          </div>
+
+          <div class="fix-grid" id="fixControls">
+            <div class="fix-row">
+              <span class="fix-name" data-en="Ammeter (A) Placement" data-hi="Ammeter (A) Position">Ammeter (A) Placement</span>
+              <button type="button" class="fix-btn" id="fixAmmeter">Series ✓</button>
+            </div>
+            <div class="fix-row">
+              <span class="fix-name" data-en="Voltmeter (V) Placement" data-hi="Voltmeter (V) Position">Voltmeter (V) Placement</span>
+              <button type="button" class="fix-btn" id="fixVoltmeter">Parallel ✓</button>
+            </div>
+            <div class="fix-row">
+              <span class="fix-name" data-en="Meter Polarity (+/−)" data-hi="Polarity (+/−)">Meter Polarity (+/−)</span>
+              <button type="button" class="fix-btn" id="fixPolarity">Correct (+→+)</button>
+            </div>
+            <div class="fix-row">
+              <span class="fix-name" data-en="Rheostat Terminals" data-hi="Rheostat Terminals">Rheostat Terminals</span>
+              <button type="button" class="fix-btn" id="fixRheostat">Fixed + Slider (A–S)</button>
+            </div>
+            <div class="fix-row">
+              <span class="fix-name" data-en="Plug Key (K) Symbol" data-hi="Plug Key (K) Symbol">Plug Key (K) Symbol</span>
+              <button type="button" class="fix-btn" id="fixKey">Open Key K</button>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnVerifyFix" class="btn btn-primary"
+                    data-en="Verify & Log Audit" data-hi="Check aur Log Karein">Verify &amp; Log Audit</button>
+            <button type="button" id="btnResetChallenge" class="btn btn-secondary"
+                    data-en="Reset Challenge" data-hi="Reset">Reset Challenge</button>
+          </div>
+          <div class="action-strip">
+            <button type="button" id="btnOpenViva" class="btn btn-secondary"
+                    data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&amp;As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary"
+                    data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Error Audit Log">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Error Audit Log" data-hi="Galti Audit Table">Error Audit Log</h2>
+            <span class="badge" id="auditCountBadge">0 entries</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Precautions -->
+    <section class="card" style="margin-top:16px;" aria-label="NCERT Precautions">
+      <div class="card-header">
+        <h2 class="card-title" data-en="Standard NCERT Open-Circuit Rules" data-hi="NCERT Diagram Rules">Standard NCERT Open-Circuit Rules</h2>
+        <span class="badge">3 Marks Activity</span>
+      </div>
+      <ul class="precautions-list" id="precautionsList"></ul>
+    </section>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-aa06.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-AA2 — Digital Multimeter Activity | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-aa02.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Quick Bar -->
+    <section class="phy-toolbar" aria-label="Multimeter Settings">
+      <div class="phy-toolbar-group">
+        <label class="inline-field">
+          <span data-en="Test Component" data-hi="Test Component">Test Component</span>
+          <select id="targetSelect" class="phy-select phy-select-sm" aria-label="Select component to test">
+            <option value="r47">Resistor: 47 Ω (Unpowered)</option>
+            <option value="r220">Resistor: 220 Ω (Unpowered)</option>
+            <option value="r1k">Resistor: 1 kΩ (Unpowered)</option>
+            <option value="r4k7">Resistor: 4.7 kΩ (Unpowered)</option>
+            <option value="rUnk">Unknown 4-Band Resistor</option>
+            <option value="dc1v5">DC Cell: 1.5 V (Live DC)</option>
+            <option value="dc9v">DC Battery: 9.0 V (Live DC)</option>
+            <option value="ac6v">AC 6 V RMS / 50 Hz + Bulb (Live AC)</option>
+            <option value="wireOk">Intact Copper Wire (Unpowered)</option>
+            <option value="wireBreak">Broken Wire (Unpowered)</option>
+            <option value="fuseOk">Good Glass Fuse (Unpowered)</option>
+            <option value="fuseBlown">Blown Glass Fuse (Unpowered)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnPower" class="phy-toggle toggle-success" aria-pressed="true" title="Toggle circuit power supply ON/OFF">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="powerLabel">Power: ON (Live)</span>
+        </button>
+        <button type="button" id="btnBeepTest" class="phy-toggle" aria-pressed="true" title="Toggle continuity beep audio">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="beepLabel">Beep: Ready</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Safety Alert Banner -->
+    <div id="safetyAlert" class="safety-alert hidden" role="alert" aria-live="assertive"></div>
+
+    <div class="phy-split">
+      <!-- LEFT: Digital Multimeter (Rotary Dial + LCD + Jacks) -->
+      <div class="phy-col">
+        <section class="card" aria-label="Digital Multimeter">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Digital Multimeter (DMM)" data-hi="Digital Multimeter (DMM)">Digital Multimeter (DMM)</h2>
+            <span class="badge badge-mono" id="dmmModeBadge">Mode: OFF</span>
+          </div>
+
+          <div class="dmm-body">
+            <!-- LCD Display -->
+            <div class="dmm-lcd" aria-live="polite">
+              <div class="lcd-top">
+                <span id="lcdModeTag">OFF</span>
+                <span id="lcdSubTag">COM + VΩmA</span>
+                <span id="lcdBeepIcon" class="hidden">))) BEEP</span>
+              </div>
+              <div class="lcd-main">
+                <span id="lcdValue">----</span>
+                <span id="lcdUnit" class="lcd-unit"></span>
+              </div>
+            </div>
+
+            <!-- Rotary Dial Buttons -->
+            <div class="dial-label" data-en="Rotary Selector Dial" data-hi="Rotary Dial Mode Chunein">Rotary Selector Dial</div>
+            <div class="dial-grid" role="group" aria-label="Multimeter mode selector">
+              <button type="button" class="dial-btn is-active" data-mode="OFF" aria-pressed="true">OFF</button>
+              <button type="button" class="dial-btn" data-mode="DCV" aria-pressed="false">V⎓ DC</button>
+              <button type="button" class="dial-btn" data-mode="ACV" aria-pressed="false">V~ AC</button>
+              <button type="button" class="dial-btn" data-mode="ACA" aria-pressed="false">A~ AC</button>
+              <button type="button" class="dial-btn" data-mode="OHM" aria-pressed="false">Ω Res</button>
+              <button type="button" class="dial-btn" data-mode="CONT" aria-pressed="false">))) Cont</button>
+            </div>
+
+            <!-- Probe Jacks -->
+            <div class="jacks-bar">
+              <div class="jack-fixed">
+                <span class="jack-dot is-black"></span>
+                <span><strong>COM</strong> (Black)</span>
+              </div>
+              <div class="pill-group" role="group" aria-label="Red probe input jack">
+                <button type="button" class="pill is-active" id="jackVOhm" aria-pressed="true">Red: VΩmA</button>
+                <button type="button" class="pill" id="jack10A" aria-pressed="false">Red: 10A</button>
+              </div>
+            </div>
+
+            <!-- Probe Connection Mode -->
+            <div class="jacks-bar">
+              <span class="jack-lbl" data-en="Probe Connection:" data-hi="Connection:">Probe Connection:</span>
+              <div class="pill-group" role="group" aria-label="Probe connection topology">
+                <button type="button" class="pill is-active" id="connParallel" aria-pressed="true">Parallel (Across)</button>
+                <button type="button" class="pill" id="connSeries" aria-pressed="false">Series (In-line)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log DMM Reading" data-hi="+ Reading Darj Karein">+ Log DMM Reading</button>
+            <button type="button" id="btnFlipProbes" class="btn btn-secondary" data-en="Flip Polarity (+/−)" data-hi="Probe Ulta Karein">Flip Polarity (+/−)</button>
+          </div>
+        </section>
+
+        <!-- Guided Steps -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT: Interactive Test Bench Canvas + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="Interactive Test Bench">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Interactive Test Bench & Probes" data-hi="Test Bench aur Probes">Interactive Test Bench & Probes</h2>
+            <span class="badge badge-mono" id="polarityBadge">Normal (+/−)</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="benchCanvas" class="drag-surface" width="900" height="440" aria-label="Interactive multimeter test bench showing component and probes"></canvas>
+            <div class="apparatus-hint-pill" data-en="Drag red/black probes onto terminals or use quick controls" data-hi="Red/Black probe drag karein ya dropdown chunein">Drag red/black probes onto terminals or use quick controls</div>
+          </div>
+
+          <!-- Quick Target Buttons for effortless tablet/mobile testing -->
+          <div class="quick-targets" aria-label="Quick test presets">
+            <button type="button" class="quick-btn" data-quick="r220">220 Ω</button>
+            <button type="button" class="quick-btn" data-quick="r1k">1 kΩ</button>
+            <button type="button" class="quick-btn" data-quick="dc9v">9V DC</button>
+            <button type="button" class="quick-btn" data-quick="ac6v">6V AC</button>
+            <button type="button" class="quick-btn" data-quick="wireOk">Good Wire</button>
+            <button type="button" class="quick-btn" data-quick="fuseBlown">Blown Fuse</button>
+          </div>
+        </section>
+
+        <!-- Observation Table -->
+        <section class="card" aria-label="Multimeter Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Measurement Log" data-hi="Observation Table">Measurement Log</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+          <div class="action-strip">
+            <button type="button" id="btnOpenViva" class="btn btn-secondary btn-sm" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary btn-sm" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Plot & Theory -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Measured Resistance Bar Chart">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Logged Readings Overview" data-hi="Logged Readings Graph">Logged Readings Overview</h2>
+          <span class="badge">Summary</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory and Safety Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Rules, Safety & Precautions" data-hi="Rules aur Savdhaniyan">Rules, Safety & Precautions</h2>
+          <span class="badge">DMM Rules</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Resistance (Ω) & Cont:</strong> Power <strong>OFF</strong>, probes in parallel</div>
+          <div><strong>Voltage (V⎓ / V~):</strong> Probes in <strong>Parallel</strong>, jack <strong>VΩmA</strong></div>
+          <div><strong>AC Current (A~):</strong> Probes in <strong>Series</strong>, jack <strong>10A</strong></div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Multimeter probe connection schematic"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-aa02.js"></script>
+</body>
+</html>
