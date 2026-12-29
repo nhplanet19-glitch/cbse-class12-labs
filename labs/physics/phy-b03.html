@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-B3 — Convex Lens Focal Length | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-b03.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <section class="phy-toolbar" aria-label="Convex Lens Configuration">
+      <div class="phy-toolbar-group">
+        <label for="lensPreset" class="sr-only">Convex Lens Focal Length</label>
+        <select id="lensPreset" class="phy-select" aria-label="Select convex lens preset">
+          <option value="15">Convex Lens: f = +15.0 cm</option>
+          <option value="10">Convex Lens: f = +10.0 cm</option>
+          <option value="20">Convex Lens: f = +20.0 cm</option>
+          <option value="random">Exam Unknown (+10 to +24 cm)</option>
+        </select>
+      </div>
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnRoughMode" class="phy-toggle" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="Rough f (Distant Obj)" data-hi="Rough f Mode">Rough f (Distant Obj)</span>
+        </button>
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Lab Noise">±1.5% Lab Noise</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Optical Bench + Parallax Eye-Shift Check -->
+      <div class="phy-col">
+        <section class="card" aria-label="Optical Bench Apparatus">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Wooden Optical Bench (0–100 cm)" data-hi="Optical Bench (0–100 cm)">Wooden Optical Bench (0–100 cm)</h2>
+            <span class="badge" id="zoneBadge">Beyond 2F</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="benchCanvas" class="drag-surface" width="960" height="400" aria-label="Interactive wooden optical bench with draggable object pin O, convex lens L, and image needle I"></canvas>
+            <div class="apparatus-hint-pill" data-en="Drag O, L, or I along bench" data-hi="O, L ya I ko bench par drag karein">Drag O, L, or I along bench</div>
+          </div>
+
+          <div class="upright-bar" role="group" aria-label="Select upright for fine positioning">
+            <button type="button" class="upright-btn" data-upright="object" aria-pressed="true">
+              <span>Object Pin (O)</span>
+              <span class="sub" id="lblObjPos">15.0 cm</span>
+            </button>
+            <button type="button" class="upright-btn" data-upright="lens" aria-pressed="false">
+              <span>Convex Lens (L)</span>
+              <span class="sub" id="lblLensPos">50.0 cm</span>
+            </button>
+            <button type="button" class="upright-btn" data-upright="image" aria-pressed="false">
+              <span>Image Needle (I)</span>
+              <span class="sub" id="lblImgPos">76.3 cm</span>
+            </button>
+          </div>
+
+          <div class="step-controls" aria-label="Fine upright step controls">
+            <div class="step-btn-row">
+              <button type="button" class="step-btn" data-step="-1">−1</button>
+              <button type="button" class="step-btn" data-step="-0.1">−0.1</button>
+              <div class="readout-pill" aria-live="polite">
+                <span class="lbl" id="activeUprightLbl">O =</span>
+                <span class="val" id="activeUprightVal">15.0 cm</span>
+              </div>
+              <button type="button" class="step-btn" data-step="0.1">+0.1</button>
+              <button type="button" class="step-btn" data-step="1">+1</button>
+            </div>
+          </div>
+
+          <div id="virtualBanner" class="warn-banner hidden" role="alert">
+            Virtual / Erect image (|u| ≤ f)! No real image forms on the opposite side. Move Object Pin O beyond F.
+          </div>
+
+          <div class="parallax-box">
+            <div class="parallax-head">
+              <span class="parallax-title" data-en="Parallax Eye-Shift Check (Tips Match)" data-hi="Parallax Check (Nok Milao)">Parallax Eye-Shift Check (Tips Match)</span>
+              <span class="badge" id="parallaxBadge" style="font-family:var(--font-mono);">Δx = 0.0 cm</span>
+            </div>
+            <canvas id="parallaxCanvas" width="320" height="160" aria-label="Eyepiece perspective showing parallax between real image tip and image needle tip"></canvas>
+            <div class="eye-slider-row">
+              <span>← Left Eye</span>
+              <input type="range" id="eyeSlider" min="-1" max="1" step="0.05" value="0" aria-label="Move eye left and right to check parallax">
+              <span>Right Eye →</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: New Cartesian Readouts + ObsTable -->
+      <div class="phy-col">
+        <section class="card" aria-label="Lens Readings and Actions">
+          <div class="card-header">
+            <h2 class="card-title" data-en="New Cartesian Coordinates" data-hi="New Cartesian Values">New Cartesian Coordinates</h2>
+            <span class="badge" id="natureBadge">Real &amp; Inverted</span>
+          </div>
+
+          <div class="ctrl-grid-2">
+            <div class="ctrl-field">
+              <label for="indexErrSelect">Index Correction e (cm)</label>
+              <select id="indexErrSelect" class="phy-select">
+                <option value="0" selected>0.0 cm (None)</option>
+                <option value="0.2">+0.2 cm</option>
+                <option value="-0.2">−0.2 cm</option>
+                <option value="0.4">+0.4 cm</option>
+                <option value="-0.4">−0.4 cm</option>
+              </select>
+            </div>
+            <div class="ctrl-field">
+              <label>Quick Align</label>
+              <button type="button" id="btnSnapNull" class="btn btn-secondary" style="width:100%;">Align I to Image</button>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">u (cm)</span>
+              <span class="v" id="statU">−35.0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">v (cm)</span>
+              <span class="v" id="statV">+26.3</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">f = uv/(u−v)</span>
+              <span class="v" id="statF">+15.0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">m = v/u</span>
+              <span class="v" id="statM">−0.75</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">1/u (cm⁻¹)</span>
+              <span class="v" id="statInvU">−0.029</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">1/v (cm⁻¹)</span>
+              <span class="v" id="statInvV">+0.038</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Reading" data-hi="+ Reading Darj Karein">+ Log Reading</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Focal Length Graph" data-hi="Focal Length Graph">Focal Length Graph</h2>
+          <div class="pill-group" role="tablist" aria-label="Graph Mode">
+            <button type="button" class="pill is-active" id="tabPlotUV" role="tab" aria-selected="true">|u| vs |v|</button>
+            <button type="button" class="pill" id="tabPlotInv" role="tab" aria-selected="false">1/v vs 1/u</button>
+            <button type="button" class="pill" id="tabPlotMagInv" role="tab" aria-selected="false">1/|v| vs 1/|u|</button>
+          </div>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula &amp; Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula &amp; Precautions</h2>
+          <span class="badge">Thin Lens Formula</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary"></p>
+        <div class="formula-box">
+          <div><strong>Lens Formula</strong>: &nbsp;1/f = 1/v − 1/u &nbsp;⇒&nbsp; f = (u·v)/(u−v)</div>
+          <div><strong>Signs (Real)</strong>: &nbsp;u &lt; 0, v &gt; 0, f &gt; 0 &nbsp;|&nbsp; m = v/u</div>
+          <div><strong>Intercepts</strong>: &nbsp;1/f = OA = |OB| on 1/v vs 1/u graph</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Convex lens ray diagram"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./optics-core.js"></script>
+  <script src="./phy-b03.js"></script>
+</body>
+</html>

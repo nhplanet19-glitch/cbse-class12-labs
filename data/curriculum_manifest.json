@@ -911,9 +911,9 @@
         }
       ],
       "simulation_archetype": "optical-bench-mirror-ray-tracer",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 3 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 7/7 interactive checks green (u/v/f=-15.34, 1/v vs 1/u toggle, parallax, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:26:12Z"
     },
     {
       "id": "phy-b02",
@@ -972,9 +972,9 @@
         }
       ],
       "simulation_archetype": "optical-bench-convex-mirror-combo",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 3 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (2-stage L+M retrace, R=24.00, f=+12.00, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:26:12Z"
     },
     {
       "id": "phy-b03",
@@ -1036,9 +1036,9 @@
         }
       ],
       "simulation_archetype": "optical-bench-lens-ray-tracer",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 3 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 7/7 interactive checks green (u/v/f=+15.37, 1/v vs 1/u toggle, parallax, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:26:12Z"
     },
     {
       "id": "phy-b04",
@@ -1097,9 +1097,9 @@
         }
       ],
       "simulation_archetype": "optical-bench-concave-lens-combo",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 3 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (Stage 1/2 parallax & default L2 fixed, u=+10.5, v=+22.1, f2=-20.00, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:26:12Z"
     },
     {
       "id": "phy-b05",
@@ -1170,9 +1170,9 @@
         }
       ],
       "simulation_archetype": "prism-refraction-deviation-plot",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 3 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (Snell solver i=43, r1=27, r2=33, e=54.7, D=37.7, TIR guard, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:26:12Z"
     },
     {
       "id": "phy-b06",

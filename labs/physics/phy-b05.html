@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-B5 — Prism: Angle of Minimum Deviation (i vs D) | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-b05.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Configuration Toolbar -->
+    <section class="phy-toolbar" aria-label="Prism Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <label for="prismAngleSelect" class="sr-only">Prism Angle A</label>
+        <select id="prismAngleSelect" class="phy-select" aria-label="Select prism angle A">
+          <option value="60">Prism Angle: A = 60° (Equilateral)</option>
+          <option value="50">Prism Angle: A = 50°</option>
+          <option value="45">Prism Angle: A = 45°</option>
+        </select>
+
+        <label for="materialSelect" class="sr-only">Prism Glass Material</label>
+        <select id="materialSelect" class="phy-select" aria-label="Select prism glass material">
+          <option value="crown">Glass: Crown (μ = 1.50)</option>
+          <option value="dense_crown">Glass: Dense Crown (μ = 1.58)</option>
+          <option value="flint">Glass: Flint (μ = 1.65)</option>
+          <option value="unknown">Hidden Exam Unknown (μ = 1.45–1.72)</option>
+        </select>
+
+        <label for="waveSelect" class="sr-only">Light Wavelength</label>
+        <select id="waveSelect" class="phy-select" aria-label="Select light wavelength color">
+          <option value="yellow">Light: Sodium Yellow (589 nm)</option>
+          <option value="red">Light: Red (656 nm, lower μ)</option>
+          <option value="blue">Light: Blue (486 nm, higher μ)</option>
+        </select>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnPinMode" class="phy-toggle" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="4-Pin Mode" data-hi="4-Pin Mode">4-Pin Mode</span>
+        </button>
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±0.5° Noise" data-hi="±0.5° Noise">±0.5° Noise</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: White Drawing-Board Prism Canvas -->
+      <div class="phy-col">
+        <section class="card" aria-label="Prism Drawing Board">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Glass Prism Optical Drawing Board" data-hi="Glass Prism Drawing Board">Glass Prism Optical Drawing Board</h2>
+            <span class="status-pill" id="prismBadge">REFRACTING</span>
+          </div>
+
+          <!-- TIR Warning Banner -->
+          <div id="tirBanner" class="warn-banner hidden" role="alert">
+            <strong data-en="Total Internal Reflection (TIR)!" data-hi="Total Internal Reflection (TIR)!">Total Internal Reflection (TIR)!</strong>
+            <span id="tirText">r₂ ≥ critical angle i_c — the ray reflects back inside the prism instead of emerging. Increase incidence angle i.</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="prismCanvas" class="drag-surface" width="960" height="500"
+                    aria-label="Interactive glass prism on white drawing board with draggable incident angle ray, normals, angles, and optional 4-pin alignment"></canvas>
+          </div>
+          <div class="apparatus-hint-strip" id="canvasHint"
+               data-en="Drag the incident ray handle to change angle i · In 4-Pin Mode, drag image pins P₃ & P₄ onto the emergent ray"
+               data-hi="Angle i badalne ke liye incident ray handle drag karein · 4-Pin Mode mein P₃, P₄ ko emergent ray par rakhein">
+            Drag the incident ray handle to change angle i · In 4-Pin Mode, drag image pins P₃ &amp; P₄ onto the emergent ray
+          </div>
+
+          <!-- Precision Angle Controls -->
+          <div class="angle-controls" aria-label="Precision incidence angle controls">
+            <div class="angle-step-group">
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease angle i by 1 degree">−1°</button>
+              <button type="button" class="step-btn" data-step="-0.5" aria-label="Decrease angle i by 0.5 degree">−0.5°</button>
+              <div class="angle-readout" aria-live="polite">
+                <span class="lbl">i =</span>
+                <span class="val" id="liveI">45.0°</span>
+              </div>
+              <button type="button" class="step-btn" data-step="0.5" aria-label="Increase angle i by 0.5 degree">+0.5°</button>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase angle i by 1 degree">+1°</button>
+            </div>
+
+            <div class="angle-step-group">
+              <span class="pin-status hidden" id="pinStatusBadge">P₃/P₄: Align</span>
+              <button type="button" id="btnSeekDm" class="btn btn-ghost btn-sm callout-guide"
+                      data-en="Seek D_m (i = e)" data-hi="D_m Dhoondhein">Seek D_m (i = e)</button>
+            </div>
+          </div>
+
+          <!-- Quick NCERT Preset Angles -->
+          <div class="preset-angles" aria-label="Quick incidence angle presets">
+            <span class="preset-label" data-en="Quick i:" data-hi="Quick i:">Quick i:</span>
+            <div class="preset-btns">
+              <button type="button" class="preset-btn" data-i="35">35°</button>
+              <button type="button" class="preset-btn" data-i="40">40°</button>
+              <button type="button" class="preset-btn" data-i="45">45°</button>
+              <button type="button" class="preset-btn" data-i="50">50°</button>
+              <button type="button" class="preset-btn" data-i="55">55°</button>
+              <button type="button" class="preset-btn" data-i="60">60°</button>
+              <button type="button" class="preset-btn" data-i="24" title="Test Total Internal Reflection">24° (TIR)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Checklist -->
+        <section class="card callout-guide" aria-label="Guided Procedure">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein">Step-by-Step Guide</h2>
+            <span class="badge" id="guideBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Live Angles + ObsTable -->
+      <div class="phy-col">
+        <section class="card" aria-label="Live Prism Angles">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Live Snell's Law Readout" data-hi="Live Angles">Live Snell's Law Readout</h2>
+            <span class="badge" id="minDevBadge">i ≠ e</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">i (°)</span>
+              <span class="v" id="statI">45.0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">r₁ (°)</span>
+              <span class="v" id="statR1">28.1</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">r₂ (°)</span>
+              <span class="v" id="statR2">31.9</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">e (°)</span>
+              <span class="v" id="statE">52.4</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Deviation D</span>
+              <span class="v" id="statD">37.4°</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Critical i_c</span>
+              <span class="v" id="statIc">41.8°</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary"
+                    data-en="+ Log (i, D)" data-hi="+ Reading Darj Karein">+ Log (i, D)</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary"
+                    data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&amp;As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary"
+                    data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table (NCERT Format)" data-hi="Observation Table">Observation Table (NCERT Format)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+          <div class="table-footnote" id="muSummaryNote">
+            Log readings across i = 35° to 60° to trace the U-shaped D vs i curve and locate D<sub>m</sub>.
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: D vs i PlotEngine + Theory -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="D vs i Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Deviation D vs Incidence i Graph" data-hi="D vs i U-Curve Graph">Deviation D vs Incidence i Graph</h2>
+          <span class="badge">U-Curve</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Prism Formula & Precautions" data-hi="Formula aur Savdhaniyan">Prism Formula &amp; Precautions</h2>
+          <span class="badge">Snell's Law</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Snell's Law</strong>: &nbsp;sin i = μ sin r₁ &nbsp;|&nbsp; r₁ + r₂ = A &nbsp;|&nbsp; D = i + e − A</div>
+          <div><strong>Min Deviation</strong>: &nbsp;i = e, &nbsp;r₁ = r₂ = A/2</div>
+          <div><strong>Refractive Index</strong>: &nbsp;<strong>μ = sin[(A + D<sub>m</sub>)/2] / sin(A/2)</strong></div>
+        </div>
+        <p class="theory-copy" id="theoryCopy">
+          As angle of incidence i increases from 35° to 60°, deviation D first decreases to a unique minimum D<sub>m</sub> (where the ray passes symmetrically through the prism with i = e) and then increases again.
+        </p>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-b05.js"></script>
+</body>
+</html>

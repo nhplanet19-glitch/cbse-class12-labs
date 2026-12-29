@@ -60,6 +60,16 @@ TARGET_ALIASES = {
     "phy-aa5": ("phy-aa05", "labs/physics/phy-aa05.html"),
     "phy-aa06": ("phy-aa06", "labs/physics/phy-aa06.html"),
     "phy-aa6": ("phy-aa06", "labs/physics/phy-aa06.html"),
+    "phy-b01": ("phy-b01", "labs/physics/phy-b01.html"),
+    "phy-b1": ("phy-b01", "labs/physics/phy-b01.html"),
+    "phy-b02": ("phy-b02", "labs/physics/phy-b02.html"),
+    "phy-b2": ("phy-b02", "labs/physics/phy-b02.html"),
+    "phy-b03": ("phy-b03", "labs/physics/phy-b03.html"),
+    "phy-b3": ("phy-b03", "labs/physics/phy-b03.html"),
+    "phy-b04": ("phy-b04", "labs/physics/phy-b04.html"),
+    "phy-b4": ("phy-b04", "labs/physics/phy-b04.html"),
+    "phy-b05": ("phy-b05", "labs/physics/phy-b05.html"),
+    "phy-b5": ("phy-b05", "labs/physics/phy-b05.html"),
 }
 
 
@@ -1243,6 +1253,252 @@ def check_interactive_phy_aa06(page: Page) -> list[dict[str, Any]]:
     return checks
 
 
+def check_interactive_phy_b01(page: Page) -> list[dict[str, Any]]:
+    """PHY-B1: Concave Mirror focal length (u, v, parallax, u-v / 1/v-1/u graph)."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Step object/needle position & verify u, v, f update
+    try:
+        before = body_text()
+        step = page.locator("button:has-text('+1'), button:has-text('-1'), button:has-text('+0.1'), button:has-text('−1')").first
+        detail = ""
+        if step.count() > 0 and step.is_visible():
+            lbl = (step.inner_text() or "").strip()
+            step.click()
+            step.click()
+            page.wait_for_timeout(200)
+            detail = f"clicked '{lbl}' x2"
+        else:
+            _drag_canvas(page, 0, 0.3, 0.5, 0.45, 0.5)
+            detail = "canvas pin drag"
+        after = body_text()
+        has_opt = bool(re.search(r"\b[uvf]\s*[:=]|cm", after))
+        record("Optical bench pin step updates u/v/f", before != after and has_opt, f"{detail}, changed={before != after}")
+    except Exception as exc:
+        record("Optical bench pin step updates u/v/f", False, f"Exception: {exc}")
+
+    # 2. Graph mode toggle (u-v vs 1/v vs 1/u)
+    try:
+        g_btn = page.locator("button:has-text('1/v'), button:has-text('1/u')").first
+        if g_btn.count() > 0 and g_btn.is_visible():
+            lbl = (g_btn.inner_text() or "").strip()
+            g_btn.click()
+            page.wait_for_timeout(200)
+            record("Graph toggle (u–v / 1/v vs 1/u)", True, f"Clicked '{lbl}'")
+        else:
+            record("Graph toggle (u–v / 1/v vs 1/u)", False, "No visible 1/v graph toggle button found")
+    except Exception as exc:
+        record("Graph toggle (u–v / 1/v vs 1/u)", False, f"Exception: {exc}")
+
+    # 3. Log Reading populates ObsTable
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Add Reading'), button:has-text('Log Row'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading populates ObsTable", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading populates ObsTable", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading populates ObsTable", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b02(page: Page) -> list[dict[str, Any]]:
+    """PHY-B2: Convex Mirror focal length using Convex Lens (2-stage)."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Stage 1 -> Stage 2 transition (Lock I / Insert M)
+    try:
+        before = body_text()
+        s_btn = page.locator("button:has-text('Stage 2'), button:has-text('Lock'), button:has-text('Insert Mirror'), button:has-text('Insert M')").first
+        if s_btn.count() > 0 and s_btn.is_visible():
+            lbl = (s_btn.inner_text() or "").strip()
+            s_btn.click()
+            page.wait_for_timeout(250)
+            after = body_text()
+            record("Two-stage Lock I / Insert M works", before != after, f"Clicked '{lbl}', changed={before != after}")
+        else:
+            record("Two-stage Lock I / Insert M works", False, "No visible Stage 2 / Lock / Insert M button found")
+    except Exception as exc:
+        record("Two-stage Lock I / Insert M works", False, f"Exception: {exc}")
+
+    # 2. Log Reading populates ObsTable (R = MI, f = R/2)
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Log Trial'), button:has-text('Add Reading'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading computes R & f=R/2", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading computes R & f=R/2", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading computes R & f=R/2", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b03(page: Page) -> list[dict[str, Any]]:
+    """PHY-B3: Convex Lens focal length (u-v and 1/u-1/v graphs)."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Step object/image pin & verify u, v, f update
+    try:
+        before = body_text()
+        step = page.locator("button:has-text('+1'), button:has-text('-1'), button:has-text('+0.1'), button:has-text('−1')").first
+        detail = ""
+        if step.count() > 0 and step.is_visible():
+            lbl = (step.inner_text() or "").strip()
+            step.click()
+            step.click()
+            page.wait_for_timeout(200)
+            detail = f"clicked '{lbl}' x2"
+        else:
+            _drag_canvas(page, 0, 0.25, 0.5, 0.4, 0.5)
+            detail = "canvas pin drag"
+        after = body_text()
+        record("Optical bench pin step updates u/v/f", before != after, f"{detail}, changed={before != after}")
+    except Exception as exc:
+        record("Optical bench pin step updates u/v/f", False, f"Exception: {exc}")
+
+    # 2. Graph mode toggle (u-v vs 1/v vs 1/u)
+    try:
+        g_btn = page.locator("button:has-text('1/v'), button:has-text('1/u')").first
+        if g_btn.count() > 0 and g_btn.is_visible():
+            lbl = (g_btn.inner_text() or "").strip()
+            g_btn.click()
+            page.wait_for_timeout(200)
+            record("Graph toggle (u–v / 1/v vs 1/u)", True, f"Clicked '{lbl}'")
+        else:
+            record("Graph toggle (u–v / 1/v vs 1/u)", False, "No visible 1/v graph toggle button found")
+    except Exception as exc:
+        record("Graph toggle (u–v / 1/v vs 1/u)", False, f"Exception: {exc}")
+
+    # 3. Log Reading populates ObsTable
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Add Reading'), button:has-text('Log Row'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading populates ObsTable", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading populates ObsTable", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading populates ObsTable", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b04(page: Page) -> list[dict[str, Any]]:
+    """PHY-B4: Concave Lens focal length using Convex Lens (2-stage)."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Stage 1 -> Stage 2 (Lock I1 & Insert L2)
+    try:
+        before = body_text()
+        s_btn = page.locator("button:has-text('Lock I₁'), button:has-text('Lock I1'), button:has-text('Stage 2'), button:has-text('Insert L₂')").first
+        if s_btn.count() > 0 and s_btn.is_visible():
+            lbl = (s_btn.inner_text() or "").strip()
+            s_btn.click()
+            page.wait_for_timeout(300)
+            after = body_text()
+            record("Two-stage Lock I₁ / Insert L₂ works", before != after, f"Clicked '{lbl}', changed={before != after}")
+        else:
+            record("Two-stage Lock I₁ / Insert L₂ works", False, "No visible Stage 2 / Insert L2 button found")
+    except Exception as exc:
+        record("Two-stage Lock I₁ / Insert L₂ works", False, f"Exception: {exc}")
+
+    # 2. Log Reading populates ObsTable (u, v, f < 0)
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Log Trial'), button:has-text('Add Reading'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading computes f < 0", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading computes f < 0", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading computes f < 0", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b05(page: Page) -> list[dict[str, Any]]:
+    """PHY-B5: Prism Angle of Minimum Deviation (i vs D, Snell's law, TIR guard)."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Sweep incident angle i & confirm r1, r2, e, D update
+    try:
+        before = body_text()
+        step = page.locator("button:has-text('+1'), button:has-text('+5'), button:has-text('-1'), button:has-text('−1')").first
+        detail = ""
+        if step.count() > 0 and step.is_visible():
+            lbl = (step.inner_text() or "").strip()
+            step.click()
+            step.click()
+            page.wait_for_timeout(200)
+            detail = f"clicked '{lbl}' x2"
+        else:
+            ranges = page.locator("input[type='range']")
+            if ranges.count() > 0 and ranges.first.is_visible():
+                el = ranges.first
+                el.fill("55")
+                el.dispatch_event("input")
+                el.dispatch_event("change")
+                page.wait_for_timeout(200)
+                detail = "set slider to 55"
+        after = body_text()
+        has_deg = bool(re.search(r"°|deg|D\s*=", after))
+        record("Incident angle sweep updates D/e/r₁/r₂", before != after and has_deg, f"{detail}, changed={before != after}")
+    except Exception as exc:
+        record("Incident angle sweep updates D/e/r₁/r₂", False, f"Exception: {exc}")
+
+    # 2. Log Reading populates ObsTable
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Log Angle'), button:has-text('Add Reading'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading populates ObsTable", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading populates ObsTable", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading populates ObsTable", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
 def run_audit(targets: list[tuple[str, str]], repo_root: Path, shots_dir: Path) -> dict[str, Any]:
     shots_dir.mkdir(parents=True, exist_ok=True)
     server, port = start_static_server(repo_root)
@@ -1358,6 +1614,11 @@ def run_audit(targets: list[tuple[str, str]], repo_root: Path, shots_dir: Path) 
                         "phy-aa04": check_interactive_phy_aa04,
                         "phy-aa05": check_interactive_phy_aa05,
                         "phy-aa06": check_interactive_phy_aa06,
+                        "phy-b01": check_interactive_phy_b01,
+                        "phy-b02": check_interactive_phy_b02,
+                        "phy-b03": check_interactive_phy_b03,
+                        "phy-b04": check_interactive_phy_b04,
+                        "phy-b05": check_interactive_phy_b05,
                     }
                     if not nav_error and slug in interactive_dispatch and vp_name == "desktop":
                         interactive = interactive_dispatch[slug](page)

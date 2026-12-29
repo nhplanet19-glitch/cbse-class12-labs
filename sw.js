@@ -2,7 +2,7 @@
    Service Worker — Offline-First Caching for CBSE Class 12 Virtual Labs
    Strictly relative paths so it works identically on localhost and GitHub Pages
    ============================================================================ */
-const CACHE_NAME = 'cbse12-labs-v3';
+const CACHE_NAME = 'cbse12-labs-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   './shared/viva-drawer.js',
   './shared/record-exporter.js',
   './data/curriculum_manifest.json',
+  './labs/physics/optics-core.js',
   './labs/physics/phy-a01.html',
   './labs/physics/phy-a01.js',
   './labs/physics/phy-a01.css',
@@ -50,7 +51,22 @@ const CORE_ASSETS = [
   './labs/physics/phy-aa05.css',
   './labs/physics/phy-aa06.html',
   './labs/physics/phy-aa06.js',
-  './labs/physics/phy-aa06.css'
+  './labs/physics/phy-aa06.css',
+  './labs/physics/phy-b01.html',
+  './labs/physics/phy-b01.js',
+  './labs/physics/phy-b01.css',
+  './labs/physics/phy-b02.html',
+  './labs/physics/phy-b02.js',
+  './labs/physics/phy-b02.css',
+  './labs/physics/phy-b03.html',
+  './labs/physics/phy-b03.js',
+  './labs/physics/phy-b03.css',
+  './labs/physics/phy-b04.html',
+  './labs/physics/phy-b04.js',
+  './labs/physics/phy-b04.css',
+  './labs/physics/phy-b05.html',
+  './labs/physics/phy-b05.js',
+  './labs/physics/phy-b05.css'
 ];
 
 self.addEventListener('install', (event) => {

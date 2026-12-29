@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-B4 — Concave Lens Focal Length (Using Convex Lens) | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-b04.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <section class="phy-toolbar" aria-label="Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <label class="inline-field">
+          <span>Convex L₁</span>
+          <select id="f1Select" class="phy-select phy-select-sm" aria-label="Convex lens focal length">
+            <option value="15" selected>f₁ = +15 cm</option>
+            <option value="20">f₁ = +20 cm</option>
+          </select>
+        </label>
+        <label class="inline-field">
+          <span>Concave L₂</span>
+          <select id="f2Select" class="phy-select phy-select-sm" aria-label="Concave lens focal length">
+            <option value="-15">f₂ = −15 cm</option>
+            <option value="-20" selected>f₂ = −20 cm</option>
+            <option value="-25">f₂ = −25 cm</option>
+            <option value="random">Exam Unknown (−10 to −30)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span>±1.5% Noise</span>
+        </button>
+        <div class="pill-group" role="tablist" aria-label="Stage">
+          <button type="button" class="pill is-active" id="stage1Btn" role="tab" aria-selected="true">Stage 1: L₁ Only</button>
+          <button type="button" class="pill" id="stage2Btn" role="tab" aria-selected="false">Stage 2: Insert L₂</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divergence Guard Banner -->
+    <div id="divergeAlert" class="diverge-alert hidden" role="alert" aria-live="assertive"></div>
+
+    <div class="phy-split">
+      <div class="phy-col">
+        <section class="card" aria-label="Optical Bench">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Optical Bench (0–100 cm)" data-hi="Optical Bench (0–100 cm)">Optical Bench (0–100 cm)</h2>
+            <span class="badge badge-mono" id="stageBadge">Stage 1: Lock I₁</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="benchCanvas" class="drag-surface" width="960" height="440" aria-label="Interactive optical bench with convex lens L1, concave lens L2, virtual object I1, and real image I2"></canvas>
+            <div class="apparatus-hint-pill" id="canvasHint" data-en="Stage 1: Form real image I₁ with convex lens L₁ alone" data-hi="Stage 1: L₁ se real image I₁ banao">Stage 1: Form real image I₁ with convex lens L₁ alone</div>
+          </div>
+
+          <div class="ctrl-panel">
+            <div class="ctrl-row" id="stage1Ctrls">
+              <div class="step-group">
+                <button type="button" class="step-btn" data-obj="-2">O −2</button>
+                <button type="button" class="step-btn" data-obj="-0.5">−0.5</button>
+                <div class="readout-pill"><span class="lbl">O =</span><span class="val" id="valO">12.0 cm</span></div>
+                <button type="button" class="step-btn" data-obj="0.5">+0.5</button>
+                <button type="button" class="step-btn" data-obj="2">O +2</button>
+              </div>
+              <button type="button" id="btnLockI1" class="btn btn-primary btn-sm">Lock I₁ &amp; Insert L₂ →</button>
+            </div>
+
+            <div class="ctrl-row hidden" id="stage2Ctrls">
+              <div class="step-group">
+                <button type="button" class="step-btn" data-l2="-2">L₂ −2</button>
+                <button type="button" class="step-btn" data-l2="-0.5">−0.5</button>
+                <div class="readout-pill"><span class="lbl">L₂ =</span><span class="val" id="valL2">52.0 cm</span></div>
+                <button type="button" class="step-btn" data-l2="0.5">+0.5</button>
+                <button type="button" class="step-btn" data-l2="2">L₂ +2</button>
+              </div>
+              <button type="button" id="btnSafeU" class="btn btn-secondary btn-sm">Place Safe u &lt; |f₂|</button>
+            </div>
+          </div>
+
+          <!-- Parallax Eye-Shift Check -->
+          <div class="parallax-box">
+            <div class="parallax-head">
+              <strong>Parallax Eye-Shift Check (I₂)</strong>
+              <span class="badge badge-mono" id="parallaxBadge">Ready</span>
+            </div>
+            <div class="parallax-grid">
+              <canvas id="parallaxCanvas" width="320" height="120" aria-label="Eye-piece parallax check inset"></canvas>
+              <div class="parallax-ctrl">
+                <label for="eyeSlider" class="slider-lbl">Shift eye laterally (Left ↔ Right)</label>
+                <input type="range" id="eyeSlider" class="phy-slider" min="-1" max="1" step="0.05" value="0">
+                <div class="slider-hint" id="parallaxHint">For L₂: u = +(x_I₁ − x_L₂), v = +(x_I₂ − x_L₂).</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <div class="phy-col">
+        <section class="card" aria-label="Live Calculations">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Virtual Object & Image (L₂)" data-hi="Live Calculations">Virtual Object & Image (L₂)</h2>
+            <span class="badge badge-mono" id="statusBadge">Real I₂</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile">
+              <span class="k">L₂ (cm)</span>
+              <span class="v" id="statL2">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">I₁ (cm)</span>
+              <span class="v" id="statI1">60.0</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">I₂ (cm)</span>
+              <span class="v" id="statI2">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">u = +L₂I₁</span>
+              <span class="v" id="statU">—</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">v = +L₂I₂</span>
+              <span class="v" id="statV">—</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">f₂ (cm)</span>
+              <span class="v" id="statF2">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Trial (u, v, f₂)" data-hi="+ Reading Darj Karein">+ Log Trial (u, v, f₂)</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 trials</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="1/v vs 1/u Plot" data-hi="1/v vs 1/u Graph">1/v vs 1/u Plot</h2>
+          <span class="badge badge-mono" id="meanFBadge">Mean f₂ = —</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory aur Savdhaniyan">Theory, Formula & Precautions</h2>
+          <span class="badge">Virtual Object</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Virtual Object:</strong> u = +(x<sub>I₁</sub> − x<sub>L₂</sub>) &gt; 0</div>
+          <div><strong>Real Image:</strong> v = +(x<sub>I₂</sub> − x<sub>L₂</sub>) &gt; u &gt; 0</div>
+          <div><strong>Lens Formula:</strong> f₂ = (u × v) / (u − v) &nbsp;(&lt; 0 for concave)</div>
+        </div>
+        <div class="circuit-mini-wrap" id="schematicWrap" aria-label="Concave lens combination schematic"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./optics-core.js"></script>
+  <script src="./phy-b04.js"></script>
+</body>
+</html>
