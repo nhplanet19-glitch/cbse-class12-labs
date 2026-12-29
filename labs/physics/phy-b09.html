@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-B9 — p-n Junction Diode I–V Characteristics | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-b09.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Configuration Toolbar -->
+    <section class="phy-toolbar" aria-label="Diode Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <div class="pill-group" role="tablist" aria-label="Bias Mode">
+          <button type="button" class="pill is-active" id="btnBiasFwd" role="tab" aria-selected="true"
+                  data-en="Forward Bias (mA)" data-hi="Forward Bias (mA)">Forward Bias (mA)</button>
+          <button type="button" class="pill" id="btnBiasRev" role="tab" aria-selected="false"
+                  data-en="Reverse Bias (µA)" data-hi="Reverse Bias (µA)">Reverse Bias (µA)</button>
+        </div>
+
+        <label for="diodeSelect" class="sr-only">Diode Semiconductor</label>
+        <select id="diodeSelect" class="phy-select" aria-label="Select diode semiconductor">
+          <option value="si">Diode: Silicon (Si, knee ≈ 0.7 V)</option>
+          <option value="ge">Diode: Germanium (Ge, knee ≈ 0.3 V)</option>
+        </select>
+
+        <label for="rsSelect" class="sr-only">Series Resistor</label>
+        <select id="rsSelect" class="phy-select" aria-label="Select series limiting resistor">
+          <option value="47">R_s = 47 Ω</option>
+          <option value="100" selected>R_s = 100 Ω</option>
+          <option value="220">R_s = 220 Ω</option>
+        </select>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Noise" data-hi="±1.5% Noise">±1.5% Noise</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Circuit + Depletion Layer Visualizer -->
+      <div class="phy-col">
+        <section class="card" aria-label="Diode Circuit and Depletion Region">
+          <div class="card-header">
+            <h2 class="card-title" data-en="p-n Junction Circuit & Depletion Layer" data-hi="Diode Circuit aur Depletion Layer">p-n Junction Circuit &amp; Depletion Layer</h2>
+            <span class="status-pill is-fwd" id="biasBadge">FORWARD BIAS</span>
+          </div>
+
+          <div id="breakdownBanner" class="warn-banner hidden" role="alert">
+            <strong data-en="Reverse Breakdown Warning!" data-hi="Reverse Breakdown Warning!">Reverse Breakdown Warning!</strong>
+            <span id="breakdownText">High reverse voltage exceeds safe junction limit — current rising sharply! Reduce V_supply.</span>
+          </div>
+
+          <!-- Circuit Schematic Canvas -->
+          <div class="apparatus-wrap">
+            <canvas id="circuitCanvas" width="900" height="250"
+                    aria-label="Live p-n junction diode circuit flipping orientation between Forward and Reverse Bias"></canvas>
+          </div>
+
+          <!-- Animated Depletion Region Canvas -->
+          <div class="apparatus-wrap" style="margin-top:10px;">
+            <canvas id="depletionCanvas" width="900" height="190"
+                    aria-label="Animated p-n junction depletion layer with holes, electrons, and dynamic barrier width"></canvas>
+          </div>
+          <div class="apparatus-hint-strip" id="canvasHint"
+               data-en="Forward bias narrows the depletion layer (majority carrier mA flow) · Reverse bias widens it (µA leakage)"
+               data-hi="Forward bias mein depletion layer patli hoti hai (mA) · Reverse bias mein chaudai badhti hai (µA)">
+            Forward bias narrows the depletion layer (majority carrier mA flow) · Reverse bias widens it (µA leakage)
+          </div>
+
+          <!-- Supply Voltage Controls -->
+          <div class="supply-controls">
+            <div class="step-row">
+              <button type="button" class="step-btn" id="btnStepBigNeg">−0.1 V</button>
+              <button type="button" class="step-btn" id="btnStepSmNeg">−0.02 V</button>
+              <div class="supply-readout" aria-live="polite">
+                <span class="lbl">V<sub>supply</sub> =</span>
+                <span class="val" id="liveSupply">0.80 V</span>
+              </div>
+              <button type="button" class="step-btn" id="btnStepSmPos">+0.02 V</button>
+              <button type="button" class="step-btn" id="btnStepBigPos">+0.1 V</button>
+            </div>
+            <input type="range" id="supplySlider" min="0" max="3" step="0.01" value="0.8" class="phy-range" aria-label="DC Supply Voltage">
+          </div>
+
+          <!-- Temperature Slider (shows ~ -2 mV/K knee shift!) -->
+          <div class="temp-box">
+            <div class="temp-head">
+              <label for="tempSlider" data-en="Junction Temperature T (shifts V_γ ≈ −2 mV/°C)" data-hi="Temperature T (V_γ shift ≈ −2 mV/°C)">Junction Temperature T (shifts V<sub>γ</sub> ≈ −2 mV/°C)</label>
+              <strong id="tempReadout">300 K (27 °C)</strong>
+            </div>
+            <input type="range" id="tempSlider" min="280" max="350" step="1" value="300" class="phy-range">
+          </div>
+        </section>
+
+        <!-- Guided Mode Procedure -->
+        <section class="card callout-guide" aria-label="Guided Procedure">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein">Step-by-Step Guide</h2>
+            <span class="badge" id="guideBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Meter Readouts + ObsTable -->
+      <div class="phy-col">
+        <section class="card" aria-label="Live Meter Readouts">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Shockley Diode Meter Readouts" data-hi="Live Meter Reading">Shockley Diode Meter Readouts</h2>
+            <span class="badge" id="rangeBadge">0–3 V | 0–50 mA</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">Diode V<sub>d</sub></span>
+              <span class="v" id="statVd">0.64 V</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k" id="labelId">Current I (mA)</span>
+              <span class="v" id="statId">1.60 mA</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Static R = V/I</span>
+              <span class="v" id="statRstatic">400 Ω</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Dynamic r<sub>d</sub></span>
+              <span class="v" id="statRd">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary"
+                    data-en="+ Log (V, I)" data-hi="+ Reading Darj Karein">+ Log (V, I)</button>
+            <button type="button" id="btnAutoSweep" class="btn btn-secondary callout-guide"
+                    data-en="Auto-Sweep Points" data-hi="Auto-Sweep">Auto-Sweep Points</button>
+          </div>
+          <div class="action-strip">
+            <button type="button" id="btnOpenViva" class="btn btn-secondary"
+                    data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&amp;As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary"
+                    data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table (FWD / REV)" data-hi="Observation Table">Observation Table (FWD / REV)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Custom Split-Scale Quadrant I + III Graph + Theory -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Combined Quadrant I and III I-V Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Quadrant I (+mA) & III (−µA) I–V Curve" data-hi="I–V Graph (Q-I & Q-III)">Quadrant I (+mA) &amp; III (−µA) I–V Curve</h2>
+          <span class="badge" id="kneeBadge">V_γ ≈ 0.70 V</span>
+        </div>
+        <div class="plot-wrap">
+          <canvas id="ivPlotCanvas" width="640" height="360"
+                  aria-label="Split-scale Quadrant I forward bias mA and Quadrant III reverse bias microampere I-V characteristic curve"></canvas>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Shockley Equation & Precautions" data-hi="Formula aur Savdhaniyan">Shockley Equation &amp; Precautions</h2>
+          <span class="badge">Semiconductors</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Shockley</strong>: &nbsp;I = I<sub>s</sub> [ exp(V<sub>d</sub> / ηV<sub>T</sub>) − 1 ], &nbsp;V<sub>T</sub> = k<sub>B</sub>T/q</div>
+          <div><strong>Knee Voltage</strong>: &nbsp;Si ≈ 0.7 V (η=1.8) &nbsp;|&nbsp; Ge ≈ 0.3 V (η=1.4)</div>
+          <div><strong>Dynamic Resistance</strong>: &nbsp;r<sub>d</sub> = ΔV / ΔI</div>
+        </div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-b09.js"></script>
+</body>
+</html>

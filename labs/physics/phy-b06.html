@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-B6 — Refractive Index of Glass Slab (Travelling Microscope) | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-b06.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <section class="phy-toolbar" aria-label="Glass Slab Configuration">
+      <div class="phy-toolbar-group">
+        <label for="materialSelect" class="sr-only">Glass Slab Material</label>
+        <select id="materialSelect" class="phy-select" aria-label="Select glass slab material">
+          <option value="crown">Crown Glass (μ = 1.50)</option>
+          <option value="dense">Dense Crown (μ = 1.55)</option>
+          <option value="flint">Flint Glass (μ = 1.62)</option>
+          <option value="acrylic">Acrylic / Perspex (μ = 1.49)</option>
+          <option value="random">Exam Unknown (μ = 1.42–1.68)</option>
+        </select>
+      </div>
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnSlab" class="phy-toggle" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="slabLabel">Place Glass Slab</span>
+        </button>
+        <button type="button" id="btnPowder" class="phy-toggle" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="powderLabel">Sprinkle Lycopodium Powder</span>
+        </button>
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span>±0.002 cm Noise</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Travelling Microscope + Eyepiece Defocus + Vertical Vernier -->
+      <div class="phy-col">
+        <section class="card" aria-label="Travelling Microscope Apparatus">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Travelling Microscope (LC = 0.001 cm)" data-hi="Travelling Microscope (LC 0.001 cm)">Travelling Microscope (LC = 0.001 cm)</h2>
+            <span class="badge" id="targetStageBadge">Stage: Focus R₁ (Base ×)</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="scopeCanvas" class="drag-surface" width="960" height="430" aria-label="Interactive travelling microscope with vertical rack-and-pinion carriage"></canvas>
+            <div class="apparatus-hint-pill" data-en="Drag microscope vertically · Fine tune ±0.001 cm" data-hi="Microscope ko upar/neeche drag karein">Drag microscope vertically · Fine tune ±0.001 cm</div>
+          </div>
+
+          <div class="step-controls" aria-label="Coarse and fine focus controls">
+            <div class="step-btn-row">
+              <button type="button" class="step-btn" data-step="-0.1">−0.1</button>
+              <button type="button" class="step-btn" data-step="-0.01">−0.01</button>
+              <button type="button" class="step-btn" data-step="-0.001">−.001</button>
+              <div class="readout-pill" aria-live="polite">
+                <span class="lbl">z =</span>
+                <span class="val" id="liveZ">2.000 cm</span>
+              </div>
+              <button type="button" class="step-btn" data-step="0.001">+.001</button>
+              <button type="button" class="step-btn" data-step="0.01">+0.01</button>
+              <button type="button" class="step-btn" data-step="0.1">+0.1</button>
+            </div>
+            <div class="step-btn-row">
+              <button type="button" id="btnSnapFocus" class="btn btn-secondary btn-sm">Snap to Sharp Focus</button>
+            </div>
+          </div>
+
+          <!-- Instrument Row: Optical Defocus Eyepiece + Vertical Vernier Scale -->
+          <div class="instrument-row">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Eyepiece View (Crosshairs)" data-hi="Eyepiece View">Eyepiece View (Crosshairs)</span>
+                <span class="focus-badge" id="focusBadge">BLURRED</span>
+              </div>
+              <canvas id="eyepieceCanvas" width="220" height="220" aria-label="Microscope eyepiece field showing optical defocus blur of ink cross or lycopodium speckles"></canvas>
+            </div>
+
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Vertical Vernier Scale" data-hi="Vertical Vernier Scale">Vertical Vernier Scale</span>
+                <span class="badge" style="font-family:var(--font-mono);">50 VSD = 49 MSD</span>
+              </div>
+              <canvas id="vernierCanvas" width="320" height="160" aria-label="Magnified vertical main scale and vernier scale with coinciding division highlighted"></canvas>
+              <div class="vernier-readout">
+                <span>MSR: <strong id="valMSR">2.00 cm</strong></span>
+                <span>VSR: <strong id="valVSR">0</strong></span>
+                <span>Total: <strong id="valVTotal">2.000 cm</strong></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Thickness + R1/R2/R3 Capture + ObsTable -->
+      <div class="phy-col">
+        <section class="card" aria-label="Readings and Slab Controls">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Capture R₁, R₂, R₃ Planes" data-hi="R₁, R₂, R₃ Record Karein">Capture R₁, R₂, R₃ Planes</h2>
+            <span class="badge" id="orderBadge">R₃ &gt; R₂ &gt; R₁</span>
+          </div>
+
+          <div class="ctrl-grid-2">
+            <div class="ctrl-field">
+              <label for="thickSlider">Slab Thickness t: <strong id="thickVal" style="font-family:var(--font-mono);">1.80 cm</strong></label>
+              <input type="range" id="thickSlider" min="1.2" max="2.5" step="0.1" value="1.8" aria-label="Adjust glass slab thickness">
+            </div>
+            <div class="ctrl-field" style="display:flex;align-items:flex-end;">
+              <button type="button" id="btnResetTrial" class="btn btn-secondary btn-sm" style="width:100%;">Reset R₁/R₂/R₃</button>
+            </div>
+          </div>
+
+          <div class="stage-capture-grid">
+            <div class="capture-card" id="capR1Card">
+              <span class="k">R₁ (Base ×)</span>
+              <span class="v" id="valR1">—</span>
+              <button type="button" id="btnCapR1" class="btn btn-secondary btn-sm">Set R₁</button>
+            </div>
+            <div class="capture-card" id="capR2Card">
+              <span class="k">R₂ (Slab ×)</span>
+              <span class="v" id="valR2">—</span>
+              <button type="button" id="btnCapR2" class="btn btn-secondary btn-sm">Set R₂</button>
+            </div>
+            <div class="capture-card" id="capR3Card">
+              <span class="k">R₃ (Powder)</span>
+              <span class="v" id="valR3">—</span>
+              <button type="button" id="btnCapR3" class="btn btn-secondary btn-sm">Set R₃</button>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile">
+              <span class="k">Real (R₃−R₁)</span>
+              <span class="v" id="statReal">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">App. (R₃−R₂)</span>
+              <span class="v" id="statApp">—</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Live μ</span>
+              <span class="v" id="statMu">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Trial to Table" data-hi="+ Trial Darj Karein">+ Log Trial to Table</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Depth &amp; Refractive Index Graph" data-hi="Real vs Apparent Depth">Depth &amp; Refractive Index Graph</h2>
+          <div class="pill-group" role="tablist" aria-label="Graph Mode">
+            <button type="button" class="pill is-active" id="tabPlotDepth" role="tab" aria-selected="true">Real vs App.</button>
+            <button type="button" class="pill" id="tabPlotMu" role="tab" aria-selected="false">μ vs Trial</button>
+          </div>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula &amp; Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula &amp; Precautions</h2>
+          <span class="badge">Apparent Shift</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary"></p>
+        <div class="formula-box">
+          <div><strong>Real Depth</strong>: &nbsp;d<sub>real</sub> = R₃ − R₁</div>
+          <div><strong>Apparent Depth</strong>: &nbsp;d<sub>app</sub> = R₃ − R₂</div>
+          <div><strong>Refractive Index</strong>: &nbsp;μ = (R₃ − R₁) / (R₃ − R₂)</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Glass slab apparent depth shift diagram"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-b06.js"></script>
+</body>
+</html>

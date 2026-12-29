@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-B7 — Refractive Index of Liquid (Convex Lens & Plane Mirror) | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-b07.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <section class="phy-toolbar" aria-label="Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <label class="inline-field">
+          <span>Lens R (μ<sub>g</sub>=1.50)</span>
+          <select id="radiusSelect" class="phy-select phy-select-sm" aria-label="Equiconvex lens radius of curvature">
+            <option value="15">R = 15 cm (f_g = 15)</option>
+            <option value="20" selected>R = 20 cm (f_g = 20)</option>
+            <option value="25">R = 25 cm (f_g = 25)</option>
+            <option value="30">R = 30 cm (f_g = 30)</option>
+          </select>
+        </label>
+        <label class="inline-field">
+          <span>Liquid Sample</span>
+          <select id="liquidSelect" class="phy-select phy-select-sm" aria-label="Select liquid sample">
+            <option value="water" selected>Water (μ = 1.33)</option>
+            <option value="ethanol">Ethanol (μ = 1.36)</option>
+            <option value="oil">Coconut Oil (μ = 1.45)</option>
+            <option value="glycerine">Glycerine (μ = 1.47)</option>
+            <option value="turpentine">Turpentine (μ = 1.47)</option>
+            <option value="random">Exam Unknown (1.28–1.55)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span>±1.5% Noise</span>
+        </button>
+        <button type="button" id="btnAddLiquid" class="btn btn-secondary btn-sm" aria-pressed="false">
+          💧 Add Liquid Drops
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT: Vertical Stand Canvas + Needle Controls + Parallax -->
+      <div class="phy-col">
+        <section class="card" aria-label="Vertical Optical Stand">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Vertical Stand & Plane Mirror" data-hi="Vertical Stand aur Plane Mirror">Vertical Stand & Plane Mirror</h2>
+            <span class="badge badge-mono" id="stageBadge">Stage 1: Dry f_g</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="standCanvas" class="drag-surface" width="900" height="460" aria-label="Vertical optical stand with plane mirror, convex lens, optional liquid film, and draggable needle clamp"></canvas>
+            <div class="apparatus-hint-pill" data-en="Drag horizontal needle clamp vertically until zero parallax" data-hi="Needle clamp ko upar-neeche drag karke zero parallax lagayein">Drag horizontal needle clamp vertically until zero parallax</div>
+          </div>
+
+          <div class="ctrl-panel">
+            <div class="ctrl-row">
+              <div class="step-group">
+                <button type="button" class="step-btn" data-h="-1">−1.0</button>
+                <button type="button" class="step-btn" data-h="-0.1">−0.1</button>
+                <div class="readout-pill"><span class="lbl">h =</span><span class="val" id="valH">20.0 cm</span></div>
+                <button type="button" class="step-btn" data-h="0.1">+0.1</button>
+                <button type="button" class="step-btn" data-h="1">+1.0</button>
+              </div>
+              <button type="button" id="btnAutoFocus" class="btn btn-secondary btn-sm">Align Zero Parallax</button>
+            </div>
+          </div>
+
+          <!-- Parallax Eye-Shift Check -->
+          <div class="parallax-box">
+            <div class="parallax-head">
+              <strong>Parallax Eye-Shift Check</strong>
+              <span class="badge badge-mono" id="parallaxBadge">Δh = 0.0 cm</span>
+            </div>
+            <div class="parallax-grid">
+              <canvas id="parallaxCanvas" width="320" height="115" aria-label="Eye-shift parallax inset"></canvas>
+              <div class="parallax-ctrl">
+                <label for="eyeSlider" class="slider-lbl">Shift eye laterally (Left ↔ Right)</label>
+                <input type="range" id="eyeSlider" class="phy-slider" min="-1" max="1" step="0.05" value="0">
+                <div class="slider-hint">Tip-to-tip lock gives dry f<sub>g</sub> or combined F.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 4 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT: Live Calculations + Spherometer Helper + ObsTable -->
+      <div class="phy-col">
+        <section class="card" aria-label="Refractive Index Readings">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Dry f_g, Combined F & μ" data-hi="Live Calculations">Dry f_g, Combined F & μ</h2>
+            <span class="badge badge-mono" id="liquidBadge">Dry</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile">
+              <span class="k">Dry f<sub>g</sub> (cm)</span>
+              <span class="v" id="statFg">20.0</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">Combined F (cm)</span>
+              <span class="v" id="statF">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Liquid f<sub>l</sub> (cm)</span>
+              <span class="v" id="statFl">—</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Computed μ</span>
+              <span class="v" id="statMu">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLockFg" class="btn btn-secondary btn-sm">Lock Dry f<sub>g</sub></button>
+            <button type="button" id="btnLogTrial" class="btn btn-primary btn-sm">+ Log Trial (μ)</button>
+          </div>
+
+          <!-- Integrated Spherometer R Calculator -->
+          <div class="sphero-box">
+            <div class="sphero-head">
+              <strong>Spherometer (Radius R)</strong>
+              <span class="badge badge-mono">LC = 0.001 cm · l = 4.0 cm</span>
+            </div>
+            <div class="sphero-row">
+              <label for="sagittaSlider" class="slider-lbl">Sagitta h: <strong id="sagittaVal">1.33 mm (0.133 cm)</strong></label>
+              <input type="range" id="sagittaSlider" class="phy-slider" min="0.60" max="2.40" step="0.01" value="1.33">
+            </div>
+            <div class="sphero-out">
+              <span>R = l²/(6h) + h/2 = <strong id="spheroRVal">20.0 cm</strong></span>
+              <button type="button" id="btnApplySpheroR" class="btn btn-ghost btn-sm">Use R</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table" data-hi="Observation Table">Observation Table</h2>
+            <span class="badge" id="readingCountBadge">0 trials</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+          <div class="action-strip">
+            <button type="button" id="btnOpenViva" class="btn btn-secondary btn-sm" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary btn-sm" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Comparison Plot">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Measured μ vs Trial" data-hi="μ vs Trial Graph">Measured μ vs Trial</h2>
+          <span class="badge badge-mono" id="meanMuBadge">Mean μ = —</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory aur Savdhaniyan">Theory, Formula & Precautions</h2>
+          <span class="badge">Plano-Concave</span>
+        </div>
+        <div class="formula-box">
+          <div><strong>Liquid Lens:</strong> 1/f<sub>l</sub> = 1/F − 1/f<sub>g</sub> &nbsp;(f<sub>l</sub> &lt; 0)</div>
+          <div><strong>Refractive Index:</strong> μ = 1 + R / |f<sub>l</sub>| = 1 − R / f<sub>l</sub></div>
+          <div><strong>Spherometer:</strong> R = l² / (6h) + h / 2</div>
+        </div>
+        <div class="circuit-mini-wrap" id="schematicWrap" aria-label="Liquid lens schematic"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./optics-core.js"></script>
+  <script src="./phy-b07.js"></script>
+</body>
+</html>

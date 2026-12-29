@@ -1236,9 +1236,9 @@
         }
       ],
       "simulation_archetype": "travelling-microscope-vernier-slab",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 4 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (focus/Vernier LC=0.001 cm, Place Slab, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:42:06Z"
     },
     {
       "id": "phy-b07",
@@ -1301,9 +1301,9 @@
         }
       ],
       "simulation_archetype": "vertical-liquid-lens-mirror-bench",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 4 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (spherometer 10x unit fix verified: 1.33 mm / 0.133 cm -> R=20.1 cm; Water mu=1.331).",
+      "last_verified_at": "2026-12-29T08:42:06Z"
     },
     {
       "id": "phy-b08",
@@ -1363,9 +1363,9 @@
         }
       ],
       "simulation_archetype": "concave-mirror-liquid-depth-bench",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 4 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 6/6 interactive checks green (Pour Liquid, R=30.00, R'=22.80, d=0.8, mu=1.316, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:42:06Z"
     },
     {
       "id": "phy-b09",
@@ -1428,9 +1428,9 @@
         }
       ],
       "simulation_archetype": "pn-diode-iv-characteristic-lab",
-      "status": "PENDING",
-      "qa_notes": "",
-      "last_verified_at": null
+      "status": "QA_PASSED",
+      "qa_notes": "Wave 4 QA passed (qa/audit_report.md): 0 console/404/overflow/touch defects across desktop/tablet/mobile; 7/7 interactive checks green (Shockley Si/Ge, FWD/REV flip, mA/uA, R_static/r_d, Guided/Exam, Hinglish, Viva, Record).",
+      "last_verified_at": "2026-12-29T08:42:06Z"
     },
     {
       "id": "phy-ba01",

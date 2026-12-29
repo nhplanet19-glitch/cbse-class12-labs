@@ -70,6 +70,14 @@ TARGET_ALIASES = {
     "phy-b4": ("phy-b04", "labs/physics/phy-b04.html"),
     "phy-b05": ("phy-b05", "labs/physics/phy-b05.html"),
     "phy-b5": ("phy-b05", "labs/physics/phy-b05.html"),
+    "phy-b06": ("phy-b06", "labs/physics/phy-b06.html"),
+    "phy-b6": ("phy-b06", "labs/physics/phy-b06.html"),
+    "phy-b07": ("phy-b07", "labs/physics/phy-b07.html"),
+    "phy-b7": ("phy-b07", "labs/physics/phy-b07.html"),
+    "phy-b08": ("phy-b08", "labs/physics/phy-b08.html"),
+    "phy-b8": ("phy-b08", "labs/physics/phy-b08.html"),
+    "phy-b09": ("phy-b09", "labs/physics/phy-b09.html"),
+    "phy-b9": ("phy-b09", "labs/physics/phy-b09.html"),
 }
 
 
@@ -1499,6 +1507,204 @@ def check_interactive_phy_b05(page: Page) -> list[dict[str, Any]]:
     return checks
 
 
+def check_interactive_phy_b06(page: Page) -> list[dict[str, Any]]:
+    """PHY-B6: Glass Slab Refractive Index via Travelling Microscope."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Focus / Vernier step controls change reading
+    try:
+        before = body_text()
+        step = page.locator("button:has-text('+0.01'), button:has-text('+0.1'), button:has-text('+0.001'), button:has-text('Focus')").first
+        detail = ""
+        if step.count() > 0 and step.is_visible():
+            lbl = (step.inner_text() or "").strip()
+            step.click()
+            step.click()
+            page.wait_for_timeout(200)
+            detail = f"clicked '{lbl}' x2"
+        else:
+            ranges = page.locator("input[type='range']")
+            if ranges.count() > 0 and ranges.first.is_visible():
+                el = ranges.first
+                el.fill(str(float(el.input_value() or "1") + 0.1))
+                el.dispatch_event("input")
+                el.dispatch_event("change")
+                page.wait_for_timeout(200)
+                detail = "adjusted focus slider"
+        after = body_text()
+        record("Microscope focus/Vernier step updates reading", before != after, f"{detail}, changed={before != after}")
+    except Exception as exc:
+        record("Microscope focus/Vernier step updates reading", False, f"Exception: {exc}")
+
+    # 2. Place Slab / Sprinkle Powder / Capture plane reading
+    try:
+        before = body_text()
+        btn = page.locator("button:has-text('Place'), button:has-text('Slab'), button:has-text('Capture'), button:has-text('Record R')").first
+        if btn.count() > 0 and btn.is_visible():
+            lbl = (btn.inner_text() or "").strip()
+            btn.click()
+            page.wait_for_timeout(250)
+            record("Stage button (Slab/Powder/Capture) works", before != body_text(), f"Clicked '{lbl}'")
+        else:
+            record("Stage button (Slab/Powder/Capture) works", False, "No visible slab/capture button found")
+    except Exception as exc:
+        record("Stage button (Slab/Powder/Capture) works", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b07(page: Page) -> list[dict[str, Any]]:
+    """PHY-B7: Liquid Refractive Index via Convex Lens & Plane Mirror."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Stage 1 -> Stage 2 (Add Liquid Drops)
+    try:
+        before = body_text()
+        btn = page.locator("button:has-text('Add Liquid'), button:has-text('Stage 2'), button:has-text('Liquid')").first
+        if btn.count() > 0 and btn.is_visible():
+            lbl = (btn.inner_text() or "").strip()
+            btn.click()
+            page.wait_for_timeout(250)
+            record("Stage toggle (Dry f_g -> Add Liquid)", before != body_text(), f"Clicked '{lbl}', changed={before != body_text()}")
+        else:
+            record("Stage toggle (Dry f_g -> Add Liquid)", False, "No visible Add Liquid button found")
+    except Exception as exc:
+        record("Stage toggle (Dry f_g -> Add Liquid)", False, f"Exception: {exc}")
+
+    # 2. Log Reading populates ObsTable
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Log Trial'), button:has-text('Add Reading'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading computes μ", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading computes μ", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading computes μ", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b08(page: Page) -> list[dict[str, Any]]:
+    """PHY-B8: Liquid Refractive Index via Concave Mirror."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Pour Liquid toggle updates R' / μ
+    try:
+        before = body_text()
+        btn = page.locator("button:has-text('Pour Liquid'), button:has-text('Stage 2'), button:has-text('Add Liquid')").first
+        if btn.count() > 0 and btn.is_visible():
+            lbl = (btn.inner_text() or "").strip()
+            btn.click()
+            page.wait_for_timeout(250)
+            record("Pour Liquid toggle updates R' & μ", before != body_text(), f"Clicked '{lbl}', changed={before != body_text()}")
+        else:
+            record("Pour Liquid toggle updates R' & μ", False, "No visible Pour Liquid button found")
+    except Exception as exc:
+        record("Pour Liquid toggle updates R' & μ", False, f"Exception: {exc}")
+
+    # 2. Log Reading populates ObsTable
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Log Trial'), button:has-text('Add Reading'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading computes μ = R/R'", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading computes μ = R/R'", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading computes μ = R/R'", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
+def check_interactive_phy_b09(page: Page) -> list[dict[str, Any]]:
+    """PHY-B9: p-n Junction Diode I-V Characteristic Curve (Forward & Reverse Bias)."""
+    checks: list[dict[str, Any]] = []
+    record = _make_recorder(checks)
+
+    def body_text() -> str:
+        return page.evaluate("() => document.body.innerText")
+
+    # 1. Step supply voltage in Forward Bias & confirm V_d / I updates
+    try:
+        before = body_text()
+        step = page.locator("button:has-text('+0.1'), button:has-text('+0.02'), button:has-text('+0.2'), button:has-text('+0.5')").first
+        detail = ""
+        if step.count() > 0 and step.is_visible():
+            lbl = (step.inner_text() or "").strip()
+            step.click()
+            step.click()
+            page.wait_for_timeout(200)
+            detail = f"clicked '{lbl}' x2"
+        else:
+            ranges = page.locator("input[type='range']")
+            if ranges.count() > 0 and ranges.first.is_visible():
+                el = ranges.first
+                el.fill("1.0")
+                el.dispatch_event("input")
+                el.dispatch_event("change")
+                page.wait_for_timeout(200)
+                detail = "set slider to 1.0"
+        after = body_text()
+        record("Forward bias sweep updates V_d & I", before != after, f"{detail}, changed={before != after}")
+    except Exception as exc:
+        record("Forward bias sweep updates V_d & I", False, f"Exception: {exc}")
+
+    # 2. Switch Forward <-> Reverse Bias
+    try:
+        before = body_text()
+        rev_btn = page.locator("button:has-text('Reverse')").first
+        fwd_btn = page.locator("button:has-text('Forward')").first
+        if rev_btn.count() > 0 and rev_btn.is_visible():
+            rev_btn.click()
+            page.wait_for_timeout(250)
+            after_rev = body_text()
+            has_ua = bool(re.search(r"µA|μA|uA|Reverse", after_rev))
+            if fwd_btn.count() > 0 and fwd_btn.is_visible():
+                fwd_btn.click()
+                page.wait_for_timeout(150)
+            record("Forward / Reverse bias flip", before != after_rev and has_ua, f"changed={before != after_rev}, has_uA={has_ua}")
+        else:
+            record("Forward / Reverse bias flip", False, "No visible Reverse Bias button found")
+    except Exception as exc:
+        record("Forward / Reverse bias flip", False, f"Exception: {exc}")
+
+    # 3. Log Reading populates ObsTable
+    try:
+        log_btn = page.locator("button:has-text('Log Reading'), button:has-text('Log (V, I)'), button:has-text('Log Point'), button:has-text('Log')").first
+        if log_btn.count() > 0 and log_btn.is_visible():
+            log_btn.click()
+            page.wait_for_timeout(250)
+            rows = page.evaluate("""() => Array.from(document.querySelectorAll('table tbody tr')).map(tr => tr.innerText.trim()).filter(t => /\\d/.test(t))""")
+            record("Log Reading populates I-V ObsTable", len(rows) > 0, f"numeric_rows={len(rows)}, sample={rows[-1][:80] if rows else 'none'}")
+        else:
+            record("Log Reading populates I-V ObsTable", False, "No visible Log Reading button found")
+    except Exception as exc:
+        record("Log Reading populates I-V ObsTable", False, f"Exception: {exc}")
+
+    _check_common_shell(page, record)
+    return checks
+
+
 def run_audit(targets: list[tuple[str, str]], repo_root: Path, shots_dir: Path) -> dict[str, Any]:
     shots_dir.mkdir(parents=True, exist_ok=True)
     server, port = start_static_server(repo_root)
@@ -1619,6 +1825,10 @@ def run_audit(targets: list[tuple[str, str]], repo_root: Path, shots_dir: Path) 
                         "phy-b03": check_interactive_phy_b03,
                         "phy-b04": check_interactive_phy_b04,
                         "phy-b05": check_interactive_phy_b05,
+                        "phy-b06": check_interactive_phy_b06,
+                        "phy-b07": check_interactive_phy_b07,
+                        "phy-b08": check_interactive_phy_b08,
+                        "phy-b09": check_interactive_phy_b09,
                     }
                     if not nav_error and slug in interactive_dispatch and vp_name == "desktop":
                         interactive = interactive_dispatch[slug](page)

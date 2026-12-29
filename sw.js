@@ -2,7 +2,7 @@
    Service Worker — Offline-First Caching for CBSE Class 12 Virtual Labs
    Strictly relative paths so it works identically on localhost and GitHub Pages
    ============================================================================ */
-const CACHE_NAME = 'cbse12-labs-v4';
+const CACHE_NAME = 'cbse12-labs-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -66,7 +66,19 @@ const CORE_ASSETS = [
   './labs/physics/phy-b04.css',
   './labs/physics/phy-b05.html',
   './labs/physics/phy-b05.js',
-  './labs/physics/phy-b05.css'
+  './labs/physics/phy-b05.css',
+  './labs/physics/phy-b06.html',
+  './labs/physics/phy-b06.js',
+  './labs/physics/phy-b06.css',
+  './labs/physics/phy-b07.html',
+  './labs/physics/phy-b07.js',
+  './labs/physics/phy-b07.css',
+  './labs/physics/phy-b08.html',
+  './labs/physics/phy-b08.js',
+  './labs/physics/phy-b08.css',
+  './labs/physics/phy-b09.html',
+  './labs/physics/phy-b09.js',
+  './labs/physics/phy-b09.css'
 ];
 
 self.addEventListener('install', (event) => {
