@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-A1 — Resistivity of Wires by V–I Graph | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-a01.css">
+</head>
+<body>
+  <!-- LabShell mounts the persistent top navigation bar here -->
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Experiment Control Toolbar -->
+    <section class="phy-toolbar" aria-label="Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <label for="wireSelect" class="sr-only">Wire Sample</label>
+        <select id="wireSelect" class="phy-select" aria-label="Select wire sample">
+          <option value="nichrome">Wire 1: Nichrome (ρ = 1.10×10⁻⁶ Ω·m)</option>
+          <option value="constantan">Wire 2: Constantan (ρ = 4.90×10⁻⁷ Ω·m)</option>
+          <option value="manganin">Wire 3: Manganin (ρ = 4.40×10⁻⁷ Ω·m)</option>
+          <option value="random">Exam Unknown (Random Wire)</option>
+        </select>
+
+        <div class="length-control" aria-label="Wire length on metre scale">
+          <span class="ctrl-lbl" data-en="L =" data-hi="L =">L =</span>
+          <button type="button" class="mini-step-btn" id="btnLenDec" aria-label="Decrease wire length 10 cm">−10</button>
+          <span class="mono-val" id="wireLengthVal">60 cm</span>
+          <button type="button" class="mini-step-btn" id="btnLenInc" aria-label="Increase wire length 10 cm">+10</button>
+        </div>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false" title="Toggle realistic ±1.5% experimental error">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Lab Noise">±1.5% Lab Noise</span>
+        </button>
+        <button type="button" id="btnMeterLC" class="phy-toggle" aria-pressed="false" title="Switch Ammeter/Voltmeter Least Count">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="meterLCLabel">LC: 0.05A / 0.1V</span>
+        </button>
+        <button type="button" id="btnKeyK" class="phy-toggle toggle-success" aria-pressed="true" title="Insert or remove battery plug key K">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="keyKLabel">Key K: Closed</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Split Pane -->
+    <div class="phy-split">
+      <!-- LEFT COLUMN: DC Circuit Bench + Analog Meters + Guided Steps -->
+      <div class="phy-col">
+        <section class="card" aria-label="Ohm's Law Circuit Apparatus">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Ohm's Law Circuit & Rheostat Bench" data-hi="Ohm's Law Circuit aur Rheostat">Ohm's Law Circuit & Rheostat Bench</h2>
+            <span class="badge badge-mono" id="circuitBadge">E = 4.5 V · r = 0.6 Ω</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="circuitCanvas" class="drag-surface" width="960" height="540" aria-label="Interactive Ohm's law circuit with draggable rheostat wiper"></canvas>
+            <div class="apparatus-hint-pill" id="canvasHint" data-en="Drag brass rheostat wiper to vary I & V" data-hi="Current badalne ke liye rheostat wiper drag karein">Drag brass rheostat wiper to vary I & V</div>
+          </div>
+
+          <!-- Precision Rheostat Controls -->
+          <div class="rheo-controls" aria-label="Rheostat wiper controls">
+            <div class="step-group">
+              <button type="button" class="step-btn" data-rh="-2" aria-label="Decrease rheostat resistance 2 ohms">−2 Ω</button>
+              <button type="button" class="step-btn" data-rh="-0.5" aria-label="Decrease rheostat resistance 0.5 ohms">−0.5</button>
+              <div class="readout-pill" aria-live="polite">
+                <span class="lbl">R<sub>rh</sub> =</span>
+                <span class="val" id="liveRheo">10.0 Ω</span>
+              </div>
+              <button type="button" class="step-btn" data-rh="0.5" aria-label="Increase rheostat resistance 0.5 ohms">+0.5</button>
+              <button type="button" class="step-btn" data-rh="2" aria-label="Increase rheostat resistance 2 ohms">+2 Ω</button>
+            </div>
+            <div class="step-group">
+              <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log (V, I)" data-hi="+ Reading Darj Karein">+ Log (V, I)</button>
+            </div>
+          </div>
+
+          <!-- Analog Ammeter & Voltmeter Side-by-Side -->
+          <div class="instrument-row">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Ammeter (A) — Series" data-hi="Ammeter (A) — Series">Ammeter (A) — Series</span>
+                <span class="badge badge-mono" id="ammeterRangeBadge">0–3 A</span>
+              </div>
+              <canvas id="ammeterCanvas" width="320" height="175" aria-label="Analog ammeter dial"></canvas>
+              <div class="meter-metrics">
+                <span>I = <strong id="ammeterVal">0.00 A</strong></span>
+                <span id="ammeterLCInfo">LC 0.05 A</span>
+              </div>
+            </div>
+
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Voltmeter (V) — Parallel" data-hi="Voltmeter (V) — Parallel">Voltmeter (V) — Parallel</span>
+                <span class="badge badge-mono" id="voltmeterRangeBadge">0–5 V</span>
+              </div>
+              <canvas id="voltmeterCanvas" width="320" height="175" aria-label="Analog voltmeter dial"></canvas>
+              <div class="meter-metrics">
+                <span>V = <strong id="voltmeterVal">0.00 V</strong></span>
+                <span id="voltmeterLCInfo">LC 0.10 V</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Procedure Checklist (auto-hidden in Exam mode) -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Screw Gauge + Observation Table + Wire Summary -->
+      <div class="phy-col">
+        <!-- Interactive Micrometer Screw Gauge -->
+        <section class="card" aria-label="Micrometer Screw Gauge">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Micrometer Screw Gauge (Diameter d)" data-hi="Screw Gauge (Taar ka Vyas d)">Micrometer Screw Gauge (Diameter d)</h2>
+            <span class="badge badge-mono" id="sgLCBadge">LC = 0.01 mm</span>
+          </div>
+
+          <div class="sg-config-row">
+            <label class="sg-field">
+              <span data-en="Pitch" data-hi="Pitch">Pitch</span>
+              <select id="sgPitchSelect" class="phy-select phy-select-sm" aria-label="Screw gauge pitch">
+                <option value="0.5">0.5 mm (50 div)</option>
+                <option value="1.0">1.0 mm (100 div)</option>
+              </select>
+            </label>
+            <label class="sg-field">
+              <span data-en="Zero Error (e)" data-hi="Zero Error (e)">Zero Error (e)</span>
+              <select id="sgZeroSelect" class="phy-select phy-select-sm" aria-label="Screw gauge zero error">
+                <option value="0">0.00 mm (None)</option>
+                <option value="0.02">+0.02 mm (+ve)</option>
+                <option value="-0.02">−0.02 mm (−ve)</option>
+                <option value="0.03">+0.03 mm (+ve)</option>
+                <option value="-0.03">−0.03 mm (−ve)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="sg-canvas-wrap">
+            <canvas id="screwGaugeCanvas" class="drag-surface" width="760" height="270" aria-label="Interactive micrometer screw gauge with draggable thimble"></canvas>
+            <div class="sg-hint-pill" data-en="Drag thimble horizontally to rotate · LC 0.01 mm" data-hi="Thimble ko horizontally drag karein">Drag thimble horizontally to rotate · LC 0.01 mm</div>
+          </div>
+
+          <div class="sg-controls">
+            <div class="step-group">
+              <button type="button" class="step-btn" data-sg="-5" aria-label="Turn thimble back 5 divisions">−5 div</button>
+              <button type="button" class="step-btn" data-sg="-1" aria-label="Turn thimble back 1 division">−1</button>
+              <button type="button" class="step-btn" data-sg="1" aria-label="Turn thimble forward 1 division">+1</button>
+              <button type="button" class="step-btn" data-sg="5" aria-label="Turn thimble forward 5 divisions">+5 div</button>
+            </div>
+            <button type="button" id="btnClampWire" class="btn btn-secondary btn-sm" data-en="Clamp Wire" data-hi="Wire Pakdo">Clamp Wire</button>
+          </div>
+
+          <div class="stats-strip stats-4">
+            <div class="stat-tile">
+              <span class="k">PSR (mm)</span>
+              <span class="v" id="sgPSR">0.00</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">CSR (div)</span>
+              <span class="v" id="sgCSR">0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Observed d</span>
+              <span class="v" id="sgObs">0.00</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">Corrected d</span>
+              <span class="v" id="sgCorr">0.00</span>
+            </div>
+          </div>
+
+          <div class="sg-log-bar">
+            <button type="button" id="btnLogDiam" class="btn btn-secondary btn-sm" data-en="+ Record Diameter (∥ / ⊥)" data-hi="+ Diameter Log Karein">+ Record Diameter (∥ / ⊥)</button>
+            <button type="button" id="btnClearDiam" class="btn btn-ghost btn-sm" data-en="Reset d" data-hi="Reset">Reset d</button>
+          </div>
+          <div class="diam-chips" id="diamChips" aria-live="polite">
+            <span class="diam-empty" data-en="No diameter readings yet — clamp wire and record 2 perpendicular pairs (∥, ⊥)." data-hi="Abhi koi diameter reading nahi hai.">No diameter readings yet — clamp wire and record 2 perpendicular pairs (∥, ⊥).</span>
+          </div>
+        </section>
+
+        <!-- Observation Table Card -->
+        <section class="card" aria-label="V-I Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table (V & I)" data-hi="Observation Table (V aur I)">Observation Table (V & I)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+
+          <div class="action-strip">
+            <button type="button" id="btnSaveWireSummary" class="btn btn-success btn-sm" data-en="Save Wire to ρ Summary" data-hi="Wire ρ Summary me Save Karein">Save Wire to ρ Summary</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary btn-sm" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary btn-sm" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <!-- Per-Wire Resistivity Summary Table -->
+        <section class="card" aria-label="Per-Wire Resistivity Summary">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Resistivity Summary (ρ = R·A/L)" data-hi="Resistivity Summary (ρ)">Resistivity Summary (ρ = R·A/L)</h2>
+            <span class="badge badge-mono" id="liveSlopeBadge">R = — Ω</span>
+          </div>
+          <div class="obs-table-host">
+            <table class="obs-table" id="summaryTable">
+              <thead>
+                <tr>
+                  <th>Wire</th>
+                  <th>R (Ω)</th>
+                  <th>L (m)</th>
+                  <th>d (mm)</th>
+                  <th>ρ (Ω·m)</th>
+                  <th>% Err</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody">
+                <tr>
+                  <td colspan="6" class="obs-empty">Log V–I readings and diameter to compute ρ.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: V vs I Graph + Theory/Circuit Reference -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="V vs I Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="V vs I Graph (Best-Fit Slope = R)" data-hi="V vs I Graph (Slope = R)">V vs I Graph (Best-Fit Slope = R)</h2>
+          <span class="badge badge-mono" id="graphSlopeBadge">ΔV/ΔI = — Ω</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+        <p class="graph-note" id="graphNote">
+          Plot shows potential difference <strong>V (y-axis)</strong> against current <strong>I (x-axis)</strong> with best-fit straight line and slope triangle (ΔV / ΔI = R).
+        </p>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula & Precautions</h2>
+          <span class="badge">Ohm's Law</span>
+        </div>
+
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary">
+          At constant temperature, the current <em>I</em> through a metallic conductor is directly proportional to the potential difference <em>V</em> across its ends. The slope of the straight-line V–I graph equals the resistance <em>R</em> of the wire.
+        </p>
+
+        <div class="formula-box">
+          <div><strong>Ohm's Law:</strong> V = I · R &nbsp;⇒&nbsp; R = ΔV / ΔI (slope)</div>
+          <div><strong>Area:</strong> A = πd² / 4 &nbsp;&nbsp;(d<sub>corr</sub> = d<sub>obs</sub> − zero error)</div>
+          <div><strong>Resistivity:</strong> ρ = (R · A) / L &nbsp;Ω·m</div>
+        </div>
+
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Ohm's law circuit schematic"></div>
+
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shared Suite Modules -->
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <!-- PHY-A1 Simulation Engine -->
+  <script src="./phy-a01.js"></script>
+</body>
+</html>

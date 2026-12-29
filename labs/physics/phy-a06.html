@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-A6 — Frequency of AC Mains Using a Sonometer | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-a06.css">
+</head>
+<body>
+  <!-- LabShell mounts the persistent top navigation bar here -->
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Experiment Control Toolbar -->
+    <section class="phy-toolbar" aria-label="Sonometer Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <div class="pill-group" role="tablist" aria-label="CBSE Sonometer Setup Mode">
+          <button type="button" class="pill is-active" id="btnSetupEM" role="tab" aria-selected="true"
+                  data-en="Electromagnet (1/4l)" data-hi="Electromagnet (1/4l)">Electromagnet (1/4l)</button>
+          <button type="button" class="pill" id="btnSetupPM" role="tab" aria-selected="false"
+                  data-en="Horseshoe Magnet (1/2l)" data-hi="Horseshoe Magnet (1/2l)">Horseshoe Magnet (1/2l)</button>
+        </div>
+
+        <label for="acPresetSelect" class="sr-only">AC Mains Frequency Preset</label>
+        <select id="acPresetSelect" class="phy-select" aria-label="Select AC mains frequency preset">
+          <option value="50">AC Mains: 50 Hz (India)</option>
+          <option value="60">AC Mains: 60 Hz (US)</option>
+          <option value="unknown">Hidden Exam Unknown (45–65 Hz)</option>
+        </select>
+
+        <label for="wireSelect" class="sr-only">Sonometer Wire Material</label>
+        <select id="wireSelect" class="phy-select" aria-label="Select sonometer wire material">
+          <option value="soft_iron">Wire: Soft Iron (SWG 22, 0.71 mm)</option>
+          <option value="heavy_iron">Wire: Heavy Iron (SWG 20, 0.91 mm)</option>
+          <option value="brass">Wire: Brass (SWG 22, non-magnetic)</option>
+        </select>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false" title="Toggle realistic ±1.0% experimental error">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1% Lab Noise" data-hi="±1% Lab Noise">±1% Lab Noise</span>
+        </button>
+        <button type="button" id="btnHum" class="phy-toggle toggle-success" aria-pressed="false" title="Play subtle Web Audio resonance hum (peaks at resonance)">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="humLabel" data-en="Resonance Hum: Off" data-hi="Hum Audio: Off">Resonance Hum: Off</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Split Pane: Apparatus (Left) + Controls & Table (Right) -->
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Interactive Sonometer Bench + Resonance Meter -->
+      <div class="phy-col">
+        <section class="card" aria-label="Sonometer Apparatus">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-en="AC Sonometer Apparatus" data-hi="AC Sonometer Bench">AC Sonometer Apparatus</h2>
+            </div>
+            <span class="badge" id="setupBadge">2f_AC = (1/2l)√(T/m)</span>
+          </div>
+
+          <!-- Non-magnetic wire warning banner (shown when Brass + Electromagnet) -->
+          <div id="wireWarning" class="warn-banner hidden" role="alert">
+            <strong data-en="Non-Magnetic Wire!" data-hi="Non-Magnetic Wire!">Non-Magnetic Wire!</strong>
+            <span id="wireWarningText">An electromagnet cannot attract brass wire alone. Switch to Soft/Heavy Iron wire OR switch to Horseshoe Magnet (AC through wire) setup.</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="sonometerCanvas" class="drag-surface" width="960" height="460"
+                    aria-label="Interactive sonometer sound box with draggable knife-edge bridges, standing wave wire, paper rider, magnet, and slotted hanging weights"></canvas>
+          </div>
+          <div class="apparatus-hint-strip" id="canvasHint"
+               data-en="Drag either wooden knife-edge bridge along the 100 cm scale · Watch the yellow paper rider hop & fly off at resonance"
+               data-hi="Dono wooden bridges ko drag karein · Resonance par peela paper rider uchhalkar gir jayega">
+            Drag either wooden knife-edge bridge along the 100 cm scale · Watch the yellow paper rider hop &amp; fly off at resonance
+          </div>
+
+          <!-- Hanging Mass Selector (Slotted Brass Weights) -->
+          <div class="mass-bar" aria-label="Hanging slotted brass weights">
+            <span class="mass-bar-label" data-en="Slotted Mass M:" data-hi="Mass M:">Slotted Mass M:</span>
+            <div class="mass-btn-group" id="massButtons" role="group" aria-label="Select hanging mass M">
+              <button type="button" class="mass-btn" data-mass="0.5">0.5 kg</button>
+              <button type="button" class="mass-btn is-active" data-mass="1.0">1.0 kg</button>
+              <button type="button" class="mass-btn" data-mass="1.5">1.5 kg</button>
+              <button type="button" class="mass-btn" data-mass="2.0">2.0 kg</button>
+              <button type="button" class="mass-btn" data-mass="2.5">2.5 kg</button>
+            </div>
+          </div>
+
+          <!-- Precision Touch / Stylus Bridge Controls -->
+          <div class="bridge-controls" aria-label="Precision bridge length controls">
+            <div class="bridge-step-group">
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease vibrating length by 1 cm">−1.0</button>
+              <button type="button" class="step-btn" data-step="-0.1" aria-label="Decrease vibrating length by 0.1 cm">−0.1</button>
+              <div class="length-readout" aria-live="polite">
+                <span class="lbl">l =</span>
+                <span class="val" id="liveLength">28.0 cm</span>
+              </div>
+              <button type="button" class="step-btn" data-step="0.1" aria-label="Increase vibrating length by 0.1 cm">+0.1</button>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase vibrating length by 1 cm">+1.0</button>
+            </div>
+
+            <div class="bridge-step-group">
+              <button type="button" id="btnPlaceRider" class="btn btn-secondary btn-sm"
+                      data-en="Place New Rider" data-hi="Naya Rider Rakhein">Place New Rider</button>
+              <button type="button" id="btnFindRes" class="btn btn-ghost btn-sm callout-guide"
+                      data-en="Seek Resonance" data-hi="Resonance Dhoondhein">Seek Resonance</button>
+            </div>
+          </div>
+
+          <!-- Instrument Row: Lorentzian Resonance Curve + Wire Density Breakdown -->
+          <div class="instrument-row">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Vibration Amplitude & Resonance" data-hi="Amplitude & Resonance">Vibration Amplitude &amp; Resonance</span>
+                <span class="res-badge" id="resBadge">IDLE</span>
+              </div>
+              <canvas id="resonanceCanvas" width="360" height="150" aria-label="Lorentzian resonance amplitude curve against vibrating length"></canvas>
+              <div class="res-metrics">
+                <span>Rider: <strong id="riderStatus">Seated</strong></span>
+                <span>f<sub>drive</sub> = <strong id="driveFreqReadout">100.0 Hz</strong></span>
+              </div>
+            </div>
+
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Wire & Screw Gauge Data" data-hi="Wire & Screw Gauge">Wire &amp; Screw Gauge Data</span>
+                <span class="badge" style="font-family:var(--font-mono);">m = ρπd²/4</span>
+              </div>
+              <div class="wire-specs-grid">
+                <div class="spec-chip">
+                  <span class="k">Diameter d</span>
+                  <span class="v" id="specD">0.71 mm</span>
+                </div>
+                <div class="spec-chip">
+                  <span class="k">Density ρ</span>
+                  <span class="v" id="specRho">7870 kg/m³</span>
+                </div>
+                <div class="spec-chip">
+                  <span class="k">Linear Mass m</span>
+                  <span class="v" id="specM">3.116 g/m</span>
+                </div>
+                <div class="spec-chip">
+                  <span class="k">Tension T = Mg</span>
+                  <span class="v" id="specT">9.80 N</span>
+                </div>
+              </div>
+              <div class="res-metrics" style="margin-top:8px;">
+                <span>Bridge x₁: <strong id="bridgeX1">36.0 cm</strong></span>
+                <span>x₂: <strong id="bridgeX2">64.0 cm</strong></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Mode Procedure Checklist (auto-hidden in Exam Mode via .callout-guide) -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Capture Controls + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="Trial Capture and Live Readout">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Record Resonating Lengths" data-hi="Resonating Length Darj Karein">Record Resonating Lengths</h2>
+            <span class="badge" id="trialMassBadge">M = 1.0 kg | T = 9.80 N</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">l₁ (incr)</span>
+              <span class="v" id="statL1">—</span>
+            </div>
+            <div class="stat-tile is-accent">
+              <span class="k">l₂ (decr)</span>
+              <span class="v" id="statL2">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Mean l (cm)</span>
+              <span class="v" id="statMeanL">—</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">Live f<sub>AC</sub> (Hz)</span>
+              <span class="v" id="statLiveF">—</span>
+            </div>
+          </div>
+
+          <div class="capture-strip">
+            <button type="button" id="btnCaptureL1" class="btn btn-secondary"
+                    data-en="Capture l₁ (Incr)" data-hi="l₁ Darj (Badhte)">Capture l₁ (Incr)</button>
+            <button type="button" id="btnCaptureL2" class="btn btn-secondary"
+                    data-en="Capture l₂ (Decr)" data-hi="l₂ Darj (Ghatte)">Capture l₂ (Decr)</button>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary"
+                    data-en="+ Log Row to Table" data-hi="+ Table Mein Darj Karein">+ Log Row to Table</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary"
+                    data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&amp;As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary"
+                    data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+
+          <p class="trial-helper" id="trialHelper"
+             data-en="Tip: Capture l₁ while increasing length until the rider drops, then place a new rider and capture l₂ while decreasing length."
+             data-hi="Tip: Pehle length badha kar rider girne par l₁ capture karein, phir naya rider rakh kar length ghataate hue l₂ capture karein.">
+            Tip: Capture l₁ while increasing length until the rider drops, then place a new rider and capture l₂ while decreasing length.
+          </p>
+        </section>
+
+        <!-- Observation Table Card -->
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table (NCERT Format)" data-hi="Observation Table">Observation Table (NCERT Format)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+          <div class="table-footnote" id="examAnswerReveal">
+            Expected frequency: <strong id="expectedFreqText">50.0 Hz (India AC Mains)</strong>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Live Scientific Graph + Theory / Schematic Reference -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Live Scientific Graph" data-hi="Live Graph">Live Scientific Graph</h2>
+          <div class="pill-group" role="tablist" aria-label="Graph Mode">
+            <button type="button" class="pill is-active" id="tabPlotL2T" role="tab" aria-selected="true"
+                    data-en="l² vs T" data-hi="l² vs T">l² vs T</button>
+            <button type="button" class="pill" id="tabPlotLRootT" role="tab" aria-selected="false"
+                    data-en="l vs √T" data-hi="l vs √T">l vs √T</button>
+          </div>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory and Formula Reference">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula &amp; Precautions</h2>
+          <span class="badge">Standing Wave Resonance</span>
+        </div>
+
+        <p class="theory-copy" id="theorySummary">
+          When alternating current feeds an electromagnet above a magnetic sonometer wire, the wire is pulled twice per complete AC cycle (during both positive and negative half-cycles). At resonance, the wire's natural fundamental frequency equals 2f<sub>AC</sub>.
+        </p>
+
+        <div class="formula-box">
+          <div><strong>Electromagnet (NCERT)</strong>: &nbsp;2f<sub>AC</sub> = (1 / 2l)√(T/m) &nbsp;⇒&nbsp; <strong>f<sub>AC</sub> = (1 / 4l)√(T/m)</strong></div>
+          <div><strong>Horseshoe Magnet + AC Wire</strong>: &nbsp;f<sub>AC</sub> = (1 / 2l)√(T/m)</div>
+          <div><strong>Linear Fit (l² vs T)</strong>: &nbsp;slope = 1 / (16 m f<sub>AC</sub>²) &nbsp;or&nbsp; 1 / (4 m f<sub>AC</sub>²)</div>
+        </div>
+
+        <div class="circuit-mini-wrap" id="schematicMiniWrap" aria-label="Sonometer setup schematic"></div>
+
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shared Suite Modules (Exact locked API order) -->
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <!-- PHY-A6 Simulation Engine -->
+  <script src="./phy-a06.js"></script>
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="Interactive CBSE Class 12 Virtual Practical Labs Suite — 101 practicals across Physics, Chemistry, Biology, Computer Science, and Mathematics.">
+  <title>CBSE Class 12 Virtual Practical Labs</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4ed8'/%3E%3Cpath d='M25 14h14v4h-3v11l11 19a5 5 0 0 1-4 7H21a5 5 0 0 1-4-7l11-19V18h-3v-4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./shared/theme.css">
+  <style>
+    /* Portal-specific layout built on shared theme tokens */
+    .portal-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .portal-header-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .portal-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .portal-logo {
+      color: #0b1220;
+    }
+
+    .portal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .portal-subtitle {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .portal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .portal-main {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero Dashboard */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .hero-heading {
+      margin: 4px 0 6px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      max-width: 62ch;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Featured Benchmark Card */
+    .featured-card {
+      background: linear-gradient(145deg, var(--surface) 0%, var(--accent-soft) 100%);
+      border: 1px solid rgba(29, 78, 216, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    [data-theme="dark"] .featured-card {
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    .featured-title {
+      margin: 4px 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .featured-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Subject Progress Strip */
+    .subject-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .subj-prog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.1s;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subj-prog-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .subj-prog-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .subj-prog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .subj-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .subj-count {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .subj-bar {
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .subj-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Filter Bar */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      min-height: var(--tap-min);
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .tab-btn.is-active {
+      color: #0b1220;
+    }
+
+    .search-wrap {
+      flex: 1 1 240px;
+      max-width: 400px;
+      min-width: 0;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: var(--tap-min);
+      padding: 0 14px 0 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    .results-meta {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Practical Grid */
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .lab-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .lab-card[data-subject="Physics"] { border-top-color: var(--subj-physics); }
+    .lab-card[data-subject="Chemistry"] { border-top-color: var(--subj-chemistry); }
+    .lab-card[data-subject="Biology"] { border-top-color: var(--subj-biology); }
+    .lab-card[data-subject="Computer Science"] { border-top-color: var(--subj-cs); }
+    .lab-card[data-subject="Mathematics"] { border-top-color: var(--subj-maths); }
+    .lab-card[data-subject="English"] { border-top-color: var(--subj-english); }
+
+    .lab-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lab-card-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .lab-card-title {
+      margin: 2px 0 4px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .lab-card-meta {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .lab-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .portal-footer {
+      max-width: var(--container-max);
+      margin: 8px auto 28px;
+      padding: 0 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .portal-header-inner {
+        padding: 10px 12px;
+      }
+      .portal-main {
+        padding: 12px;
+      }
+      .stats-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .stat-num {
+        font-size: 1.05rem;
+      }
+      .labs-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .search-wrap {
+        max-width: 100%;
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-header" role="banner">
+    <div class="portal-header-inner">
+      <div class="portal-brand">
+        <div class="portal-logo" aria-hidden="true">12</div>
+        <div>
+          <h1 class="portal-title">CBSE Class 12 Virtual Practical Labs</h1>
+          <div class="portal-subtitle">Offline-ready interactive bench • Touch &amp; Stylus First</div>
+        </div>
+      </div>
+      <div class="portal-actions">
+        <span class="badge badge-mono" id="portal-overall-badge">0 / 101 Mastered</span>
+        <button type="button" class="btn btn-sm btn-icon" id="portal-mute-btn" aria-label="Toggle audio feedback">🔊</button>
+        <button type="button" class="btn btn-sm" id="portal-theme-btn" aria-label="Toggle color theme">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <section class="hero-grid" aria-label="Lab suite overview">
+      <div class="hero-card">
+        <div>
+          <div class="hero-kicker">NCERT / CBSE Academic Curriculum</div>
+          <h2 class="hero-heading">Every Class 12 Practical, Built Like a Real Bench.</h2>
+          <p class="hero-desc">
+            Interactive apparatus simulations with live calculations, observation tables, scientific plots, A4 practical records, and Hinglish examiner viva practice — synced locally on your device.
+          </p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="stats-row">
+            <div class="stat-tile">
+              <div class="stat-num" id="stat-total">—</div>
+              <div class="stat-lbl">Total Practicals</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-num" id="stat-practiced">0</div>
+              <div class="stat-lbl">Practiced</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-num" id="stat-mastered">0</div>
+              <div class="stat-lbl">Mastered</div>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Overall mastery progress" id="overall-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="overall-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-card">
+        <div>
+          <div class="hero-kicker">Flagship Benchmark Lab • Wave 0</div>
+          <h3 class="featured-title">PHY-A2: Resistance of a Wire Using Metre Bridge</h3>
+          <p class="hero-desc" style="font-size:0.86rem">
+            Real Wheatstone bridge physics, interactive resistance plug box, draggable jockey with optical loupe, damped galvanometer needle, end-error gap reversal, live graph, and A4 record export.
+          </p>
+        </div>
+        <div class="featured-meta">
+          <span class="badge">Guided &amp; Exam Modes</span>
+          <span class="badge">EN / Hinglish</span>
+          <span class="badge">8 Viva Q&amp;As</span>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="./labs/physics/phy-a02.html">Launch PHY-A2 Bench →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="subject-strip" id="subject-strip" aria-label="Subject progress breakdown"></section>
+
+    <section class="filter-card" aria-label="Filter and search practicals">
+      <div class="filter-row">
+        <div class="tab-bar" id="subject-tabs" role="tablist" aria-label="Subjects"></div>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="portal-search" class="search-input" placeholder="Search by code, title, or topic…" aria-label="Search practicals">
+        </div>
+      </div>
+      <div class="results-meta">
+        <div class="pill-group" id="status-filters" role="group" aria-label="Filter by status">
+          <button type="button" class="pill is-active" data-status="all">All</button>
+          <button type="button" class="pill" data-status="ready">Interactive</button>
+          <button type="button" class="pill" data-status="mastered">Mastered</button>
+          <button type="button" class="pill" data-status="practiced">Practiced</button>
+          <button type="button" class="pill" data-status="not-started">Not Started</button>
+        </div>
+        <span id="results-count">Loading curriculum manifest…</span>
+      </div>
+    </section>
+
+    <section class="labs-grid" id="labs-grid" aria-label="Practicals catalog"></section>
+  </main>
+
+  <footer class="portal-footer">
+    <span>CBSE Class 12 Virtual Practical Labs Suite • Offline PWA ready</span>
+    <span id="manifest-source-note">Progress stored locally in your browser.</span>
+  </footer>
+
+  <script src="./shared/lab-shell.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var FALLBACK_PRACTICALS = [
+        {
+          id: 'phy-a02',
+          code: 'PHY-A2',
+          subject: 'Physics',
+          section: 'Section A — Experiment',
+          title: 'Find resistance of a given wire using metre bridge',
+          file_path: 'labs/physics/phy-a02.html',
+          ready: true
+        }
+      ];
+
+      var SUBJECT_ORDER = ['Physics', 'Chemistry', 'Mathematics', 'Computer Science', 'Biology', 'English'];
+      var SUBJECT_COLORS = {
+        'Physics': 'var(--subj-physics)',
+        'Chemistry': 'var(--subj-chemistry)',
+        'Biology': 'var(--subj-biology)',
+        'Computer Science': 'var(--subj-cs)',
+        'Mathematics': 'var(--subj-maths)',
+        'English': 'var(--subj-english)'
+      };
+
+      var activeSubject = 'All';
+      var activeStatus = 'all';
+      var searchQuery = '';
+      var practicals = [];
+
+      var els = {
+        overallBadge: document.getElementById('portal-overall-badge'),
+        statTotal: document.getElementById('stat-total'),
+        statPracticed: document.getElementById('stat-practiced'),
+        statMastered: document.getElementById('stat-mastered'),
+        progressBar: document.getElementById('overall-progress-bar'),
+        progressFill: document.getElementById('overall-progress-fill'),
+        subjectStrip: document.getElementById('subject-strip'),
+        subjectTabs: document.getElementById('subject-tabs'),
+        statusFilters: document.getElementById('status-filters'),
+        searchInput: document.getElementById('portal-search'),
+        resultsCount: document.getElementById('results-count'),
+        labsGrid: document.getElementById('labs-grid'),
+        sourceNote: document.getElementById('manifest-source-note'),
+        themeBtn: document.getElementById('portal-theme-btn'),
+        muteBtn: document.getElementById('portal-mute-btn')
+      };
+
+      function normalizeSubject(s) {
+        if (!s) return 'General';
+        var lower = String(s).toLowerCase();
+        if (lower.indexOf('phys') >= 0) return 'Physics';
+        if (lower.indexOf('chem') >= 0) return 'Chemistry';
+        if (lower.indexOf('bio') >= 0) return 'Biology';
+        if (lower.indexOf('comp') >= 0 || lower === 'cs' || lower.indexOf('python') >= 0) return 'Computer Science';
+        if (lower.indexOf('math') >= 0) return 'Mathematics';
+        if (lower.indexOf('eng') >= 0) return 'English';
+        return String(s);
+      }
+
+      function normalizeManifest(raw) {
+        var list = [];
+        if (Array.isArray(raw)) {
+          list = raw;
+        } else if (raw && Array.isArray(raw.practicals)) {
+          list = raw.practicals;
+        } else if (raw && Array.isArray(raw.items)) {
+          list = raw.items;
+        } else if (raw && raw.subjects && typeof raw.subjects === 'object') {
+          Object.keys(raw.subjects).forEach(function (subj) {
+            var arr = raw.subjects[subj];
+            if (Array.isArray(arr)) {
+              arr.forEach(function (item) {
+                list.push(Object.assign({ subject: subj }, item));
+              });
+            }
+          });
+        }
+        return list.map(function (item, idx) {
+          var id = item.id || item.practical_id || ('lab-' + (idx + 1));
+          var filePath = item.file_path || item.file || item.path || item.href || '';
+          var normalizedPath = filePath.replace(/^\.\//, '');
+          var statusStr = String(item.status || '').toUpperCase();
+          var waveBuilt = {
+            'phy-a01': true,
+            'phy-a02': true,
+            'phy-a03': true,
+            'phy-a04': true,
+            'phy-a05': true,
+            'phy-a06': true
+          };
+          var isBuilt = item.ready === true ||
+            item.implemented === true ||
+            statusStr === 'QA_PASSED' ||
+            statusStr === 'READY' ||
+            statusStr === 'IMPLEMENTED' ||
+            statusStr === 'LIVE' ||
+            statusStr === 'BUILT' ||
+            statusStr === 'SPECIFIED' ||
+            Boolean(waveBuilt[id]);
+          return {
+            id: id,
+            code: item.ref_id || item.code || String(id).toUpperCase(),
+            subject: normalizeSubject(item.subject),
+            section: item.section || item.category || item.type || 'Practical',
+            title: item.title || item.name || id,
+            aim: item.aim || '',
+            file_path: normalizedPath,
+            ready: isBuilt
+          };
+        });
+      }
+
+      function getProgressMap() {
+        return window.LabShell ? window.LabShell.getAllProgress() : {};
+      }
+
+      function updateShellButtons() {
+        var st = window.LabShell.getState();
+        els.themeBtn.textContent = st.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+        els.muteBtn.textContent = st.muted ? '🔇' : '🔊';
+      }
+
+      function computeSubjects() {
+        var counts = {};
+        practicals.forEach(function (p) {
+          counts[p.subject] = (counts[p.subject] || 0) + 1;
+        });
+        var ordered = SUBJECT_ORDER.filter(function (s) { return counts[s]; });
+        Object.keys(counts).forEach(function (s) {
+          if (ordered.indexOf(s) < 0) ordered.push(s);
+        });
+        return ordered;
+      }
+
+      function renderStatsAndSubjects() {
+        var prog = getProgressMap();
+        var total = practicals.length;
+        var practiced = 0;
+        var mastered = 0;
+        practicals.forEach(function (p) {
+          var st = prog[p.id];
+          if (st === 'mastered') mastered++;
+          else if (st === 'practiced') practiced++;
+        });
+
+        els.statTotal.textContent = String(total);
+        els.statPracticed.textContent = String(practiced);
+        els.statMastered.textContent = String(mastered);
+        els.overallBadge.textContent = mastered + ' / ' + total + ' Mastered';
+
+        var pct = total ? Math.round(((mastered + practiced * 0.5) / total) * 100) : 0;
+        els.progressFill.style.width = pct + '%';
+        els.progressBar.setAttribute('aria-valuenow', String(pct));
+
+        var subjects = computeSubjects();
+        els.subjectStrip.innerHTML = '';
+        subjects.forEach(function (subj) {
+          var items = practicals.filter(function (p) { return p.subject === subj; });
+          var done = items.filter(function (p) { return prog[p.id] === 'mastered'; }).length;
+          var spct = items.length ? Math.round((done / items.length) * 100) : 0;
+          var color = SUBJECT_COLORS[subj] || 'var(--accent)';
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'subj-prog-card' + (activeSubject === subj ? ' is-selected' : '');
+          btn.innerHTML =
+            '<div class="subj-prog-top">' +
+              '<span><span class="subj-dot" style="background:' + color + '"></span>' + escapeHtml(subj) + '</span>' +
+              '<span class="subj-count">' + done + '/' + items.length + '</span>' +
+            '</div>' +
+            '<div class="subj-bar"><div class="subj-bar-fill" style="width:' + spct + '%;background:' + color + '"></div></div>';
+          btn.addEventListener('click', function () {
+            window.LabShell.playSound('click');
+            activeSubject = activeSubject === subj ? 'All' : subj;
+            renderAll();
+          });
+          els.subjectStrip.appendChild(btn);
+        });
+
+        els.subjectTabs.innerHTML = '';
+        ['All'].concat(subjects).forEach(function (subj) {
+          var tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = 'tab-btn' + (activeSubject === subj ? ' is-active' : '');
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-selected', String(activeSubject === subj));
+          var cnt = subj === 'All' ? practicals.length : practicals.filter(function (p) { return p.subject === subj; }).length;
+          tab.textContent = subj + ' (' + cnt + ')';
+          tab.addEventListener('click', function () {
+            window.LabShell.playSound('click');
+            activeSubject = subj;
+            renderAll();
+          });
+          els.subjectTabs.appendChild(tab);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderGrid() {
+        var prog = getProgressMap();
+        var q = searchQuery.trim().toLowerCase();
+
+        var filtered = practicals.filter(function (p) {
+          if (activeSubject !== 'All' && p.subject !== activeSubject) return false;
+          var st = prog[p.id] || 'not-started';
+          if (activeStatus === 'ready' && !p.ready) return false;
+          if (activeStatus === 'mastered' && st !== 'mastered') return false;
+          if (activeStatus === 'practiced' && st !== 'practiced') return false;
+          if (activeStatus === 'not-started' && st !== 'not-started') return false;
+          if (q) {
+            var hay = (p.id + ' ' + p.code + ' ' + p.title + ' ' + p.subject + ' ' + p.section + ' ' + p.aim).toLowerCase();
+            if (hay.indexOf(q) < 0) return false;
+          }
+          return true;
+        });
+
+        els.resultsCount.textContent = 'Showing ' + filtered.length + ' of ' + practicals.length + ' practicals';
+        els.labsGrid.innerHTML = '';
+
+        if (!filtered.length) {
+          var empty = document.createElement('div');
+          empty.className = 'card';
+          empty.style.gridColumn = '1 / -1';
+          empty.style.textAlign = 'center';
+          empty.style.padding = '28px 16px';
+          empty.innerHTML = '<strong>No matching practicals</strong><p style="color:var(--ink-muted);margin:6px 0 0">Try clearing the search query or switching subject/status filters.</p>';
+          els.labsGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (p) {
+          var st = prog[p.id] || 'not-started';
+          var stLabel = st === 'mastered' ? '✓ Mastered' : st === 'practiced' ? '◐ Practiced' : '○ Not Started';
+          var href = p.file_path ? ('./' + p.file_path) : '#';
+
+          var card = document.createElement('article');
+          card.className = 'lab-card';
+          card.setAttribute('data-subject', p.subject);
+
+          var top = document.createElement('div');
+          top.innerHTML =
+            '<div class="lab-card-top">' +
+              '<span class="lab-card-code">' + escapeHtml(p.code) + '</span>' +
+              '<span class="badge badge-' + st + '">' + stLabel + '</span>' +
+            '</div>' +
+            '<h3 class="lab-card-title">' + escapeHtml(p.title) + '</h3>' +
+            '<div class="lab-card-meta">' + escapeHtml(p.subject) + ' • ' + escapeHtml(p.section) + '</div>';
+
+          var footer = document.createElement('div');
+          footer.className = 'lab-card-footer';
+
+          var availBadge = document.createElement('span');
+          availBadge.className = 'badge' + (p.ready ? ' badge-mastered' : '');
+          availBadge.textContent = p.ready ? 'Interactive Bench' : 'Queued';
+
+          footer.appendChild(availBadge);
+
+          if (p.ready && p.file_path) {
+            var openBtn = document.createElement('a');
+            openBtn.className = 'btn btn-sm btn-primary';
+            openBtn.href = href;
+            openBtn.textContent = 'Open Lab →';
+            footer.appendChild(openBtn);
+          } else {
+            var linkBtn = document.createElement('span');
+            linkBtn.className = 'btn btn-sm';
+            linkBtn.style.opacity = '0.55';
+            linkBtn.style.cursor = 'default';
+            linkBtn.setAttribute('aria-disabled', 'true');
+            linkBtn.textContent = 'Upcoming';
+            footer.appendChild(linkBtn);
+          }
+
+          card.appendChild(top);
+          card.appendChild(footer);
+          els.labsGrid.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderStatsAndSubjects();
+        renderGrid();
+      }
+
+      /* Wire controls */
+      els.themeBtn.addEventListener('click', function () {
+        window.LabShell.toggleTheme();
+        updateShellButtons();
+      });
+
+      els.muteBtn.addEventListener('click', function () {
+        var st = window.LabShell.getState();
+        window.LabShell.setMuted(!st.muted);
+        updateShellButtons();
+      });
+
+      els.searchInput.addEventListener('input', function () {
+        searchQuery = els.searchInput.value;
+        renderGrid();
+      });
+
+      els.statusFilters.querySelectorAll('.pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          window.LabShell.playSound('click');
+          activeStatus = btn.getAttribute('data-status') || 'all';
+          els.statusFilters.querySelectorAll('.pill').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          renderGrid();
+        });
+      });
+
+      window.LabShell.onStateChange(updateShellButtons);
+      updateShellButtons();
+
+      /* Register Service Worker at portal root */
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+
+      /* Load curriculum manifest dynamically */
+      fetch('./data/curriculum_manifest.json')
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var normalized = normalizeManifest(data);
+          if (!normalized.length) throw new Error('Empty manifest');
+          practicals = normalized;
+          els.sourceNote.textContent = 'Loaded ' + practicals.length + ' practicals from curriculum manifest • Progress stored locally.';
+          renderAll();
+        })
+        .catch(function () {
+          practicals = FALLBACK_PRACTICALS.slice();
+          els.sourceNote.textContent = 'Showing inline fallback (manifest unavailable) • Progress stored locally.';
+          renderAll();
+        });
+    })();
+  </script>
+</body>
+</html>

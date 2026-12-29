@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-A3 — Laws of Combination (Series &amp; Parallel) Using Metre Bridge | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-a03.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Configuration Toolbar -->
+    <section class="phy-toolbar" aria-label="Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <label for="pairSelect" class="sr-only">Resistance Coil Pair</label>
+        <select id="pairSelect" class="phy-select" aria-label="Select resistance coil pair">
+          <option value="pairA">Pair A: r₁ = 3.0 Ω, r₂ = 6.0 Ω (Rₛ = 9.0, Rₚ = 2.0 Ω)</option>
+          <option value="pairB">Pair B: r₁ = 4.0 Ω, r₂ = 4.0 Ω (Rₛ = 8.0, Rₚ = 2.0 Ω)</option>
+          <option value="pairC">Pair C: r₁ = 2.5 Ω, r₂ = 5.0 Ω (Rₛ = 7.5, Rₚ = 1.67 Ω)</option>
+          <option value="random">Exam Unknown Pair (Random r₁, r₂)</option>
+        </select>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false" title="Toggle realistic ±1.5% experimental error">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Lab Noise">±1.5% Lab Noise</span>
+        </button>
+        <button type="button" id="btnKeyK" class="phy-toggle toggle-success" aria-pressed="true" title="Insert or remove battery plug key K">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="keyKLabel">Key K: Closed</span>
+        </button>
+        <button type="button" id="btnSwapGaps" class="phy-toggle" aria-pressed="false" title="Swap Resistance Box R and Test Combination X to cancel end errors">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="swapLabel">Gaps: Normal (R | X)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Split Pane -->
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Apparatus + Instruments + Guided Checklist -->
+      <div class="phy-col">
+        <section class="card" aria-label="Metre Bridge Series Parallel Apparatus">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Metre Bridge — 4 Wiring Modes" data-hi="Metre Bridge — 4 Wiring Modes">Metre Bridge — 4 Wiring Modes</h2>
+            <span class="badge" id="gapBadge">Left: R | Right: r₁</span>
+          </div>
+
+          <!-- 4 Physical Wiring Mode Buttons -->
+          <div class="wiring-bar" role="group" aria-label="Select unknown gap wiring configuration">
+            <button type="button" class="wiring-btn" data-wire-mode="r1" aria-pressed="true">
+              <span>r₁ Only</span>
+              <span class="sub">Single coil</span>
+            </button>
+            <button type="button" class="wiring-btn" data-wire-mode="r2" aria-pressed="false">
+              <span>r₂ Only</span>
+              <span class="sub">Single coil</span>
+            </button>
+            <button type="button" class="wiring-btn" data-wire-mode="series" aria-pressed="false">
+              <span>Series (Rₛ)</span>
+              <span class="sub">r₁ + r₂</span>
+            </button>
+            <button type="button" class="wiring-btn" data-wire-mode="parallel" aria-pressed="false">
+              <span>Parallel (Rₚ)</span>
+              <span class="sub">r₁ ∥ r₂</span>
+            </button>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="bridgeCanvas" class="drag-surface" width="960" height="540" aria-label="Interactive Metre Bridge apparatus showing selected coil wiring and draggable jockey"></canvas>
+            <div class="apparatus-hint-pill" id="canvasHint" data-en="Drag jockey along wire · LC 0.1 cm" data-hi="Jockey ko wire par drag karein · LC 0.1 cm">Drag jockey along wire · LC 0.1 cm</div>
+          </div>
+
+          <!-- Precision Touch / Stylus Jockey Controls -->
+          <div class="jockey-controls" aria-label="Precision jockey controls">
+            <div class="jockey-step-group">
+              <button type="button" class="jockey-btn" data-step="-1" aria-label="Move jockey left 1 cm">−1</button>
+              <button type="button" class="jockey-btn" data-step="-0.1" aria-label="Move jockey left 0.1 cm">−0.1</button>
+              <div class="jockey-readout" aria-live="polite">
+                <span class="lbl">l =</span>
+                <span class="val" id="liveLength">50.0 cm</span>
+              </div>
+              <button type="button" class="jockey-btn" data-step="0.1" aria-label="Move jockey right 0.1 cm">+0.1</button>
+              <button type="button" class="jockey-btn" data-step="1" aria-label="Move jockey right 1 cm">+1</button>
+            </div>
+
+            <div class="jockey-step-group">
+              <button type="button" id="btnJockeyTouch" class="btn btn-secondary btn-sm" aria-pressed="true">
+                <span id="jockeyTouchLabel">Jockey: Touching</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Instrument Row: Analog Zero-Center Galvanometer + Loupe -->
+          <div class="instrument-row">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Zero-Center Galvanometer (G)" data-hi="Galvanometer (G)">Zero-Center Galvanometer (G)</span>
+                <span class="null-badge" id="nullBadge">WAIT</span>
+              </div>
+              <canvas id="galvCanvas" width="320" height="160" aria-label="Analog zero-center galvanometer"></canvas>
+              <div class="galv-metrics">
+                <span>θ = <strong id="galvDeflection">0.0 div</strong></span>
+                <span>I<sub>g</sub> = <strong id="galvCurrent">0.00 mA</strong></span>
+              </div>
+            </div>
+
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Scale Magnifier Loupe" data-hi="Scale Zoom Loupe">Scale Magnifier Loupe</span>
+                <span class="badge" style="font-family:var(--font-mono);">LC 0.1 cm</span>
+              </div>
+              <div id="loupeMount" class="loupe-mount"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Mode Procedure Checklist -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Resistance Box + Law Verification + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="Resistance Box">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Standard Resistance Box (R)" data-hi="Resistance Box (Plug Keys)">Standard Resistance Box (R)</h2>
+            <span class="badge" data-en="Tap plug to pull OUT" data-hi="Plug nikalne ke liye tap karein">Tap plug to pull OUT</span>
+          </div>
+
+          <div class="rbox-housing">
+            <div class="rbox-top-bar">
+              <span class="rbox-label">Brass Plug Resistance Box</span>
+              <span class="rbox-total" id="rboxTotal">R = 3 Ω</span>
+            </div>
+            <div class="plug-grid" id="plugGrid" role="group" aria-label="Resistance plug keys"></div>
+            <div class="rbox-actions">
+              <button type="button" id="btnAllPlugsIn" class="btn btn-ghost btn-sm" style="color:#f3efe6;border-color:rgba(255,255,255,0.22);" data-en="All Plugs In (0 Ω)" data-hi="Sab Plug Lagao (0 Ω)">All Plugs In (0 Ω)</button>
+              <button type="button" id="btnQuickBalance" class="btn btn-ghost btn-sm" style="color:#fde68a;border-color:rgba(245,158,11,0.4);" data-en="Suggest R (≈50 cm)" data-hi="Sahi R lagao">Suggest R (≈50 cm)</button>
+            </div>
+          </div>
+
+          <div class="stats-strip" style="margin-top:12px;">
+            <div class="stat-tile is-accent">
+              <span class="k">l (cm)</span>
+              <span class="v" id="statL">50.0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">100 − l (cm)</span>
+              <span class="v" id="stat100L">50.0</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k" id="liveXLabel">Live r₁ (Ω)</span>
+              <span class="v" id="statLiveX">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Reading" data-hi="+ Reading Darj Karein">+ Log Reading</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <!-- Live Law Verification Card -->
+        <section class="card" aria-label="Series and Parallel Law Verification">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Experimental vs Theory Verification" data-hi="Laws Verification Summary">Experimental vs Theory Verification</h2>
+            <span class="badge" id="verifyStatusBadge">Pending data</span>
+          </div>
+          <div class="tag-counts" id="tagCounts"></div>
+          <div class="verify-grid">
+            <div class="verify-card" id="verifySeriesCard">
+              <div class="verify-head">
+                <span class="verify-title">Series Law: Rₛ = r₁ + r₂</span>
+                <span class="badge" id="seriesDiffBadge">—</span>
+              </div>
+              <div class="verify-vals">
+                <span>Theory (r₁+r₂): <strong id="seriesTheory">—</strong></span>
+                <span>Measured Rₛ: <strong id="seriesExp">—</strong></span>
+              </div>
+            </div>
+            <div class="verify-card" id="verifyParallelCard">
+              <div class="verify-head">
+                <span class="verify-title">Parallel Law: Rₚ = r₁r₂/(r₁+r₂)</span>
+                <span class="badge" id="parallelDiffBadge">—</span>
+              </div>
+              <div class="verify-vals">
+                <span>Theory (r₁∥r₂): <strong id="parallelTheory">—</strong></span>
+                <span>Measured Rₚ: <strong id="parallelExp">—</strong></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Observation Table -->
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table (NCERT Format)" data-hi="Observation Table">Observation Table (NCERT Format)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Comparison Graph + Theory & Precautions -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Experimental vs Theory Comparison" data-hi="Experimental vs Theory Graph">Experimental vs Theory Comparison</h2>
+          <span class="badge" data-en="r₁ · r₂ · Rₛ · Rₚ" data-hi="r₁ · r₂ · Rₛ · Rₚ">r₁ · r₂ · Rₛ · Rₚ</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula & Precautions</h2>
+          <span class="badge">Series &amp; Parallel</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary"></p>
+        <div class="formula-box">
+          <div><strong>Bridge</strong>: &nbsp;r = R × (100 − l) / l &nbsp;(Normal)</div>
+          <div><strong>Series</strong>: &nbsp;R<sub>s</sub> = r₁ + r₂</div>
+          <div><strong>Parallel</strong>: R<sub>p</sub> = (r₁ × r₂) / (r₁ + r₂)</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Series and Parallel Metre Bridge schematic"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-a03.js"></script>
+</body>
+</html>

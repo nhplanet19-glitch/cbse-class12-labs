@@ -1,0 +1,19 @@
+{
+  "name": "CBSE Class 12 Virtual Practical Labs",
+  "short_name": "CBSE 12 Labs",
+  "description": "Offline-ready interactive virtual practical labs for CBSE Class 12 Physics, Chemistry, Biology, Computer Science, and Mathematics.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f3ee",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231d4ed8'/%3E%3Cpath d='M74 42h44v10h-8v34l34 56a14 14 0 0 1-12 21H60a14 14 0 0 1-12-21l34-56V52h-8V42z' fill='%23ffffff'/%3E%3Cpath d='M68 126h56l14 23a4 4 0 0 1-3 6H57a4 4 0 0 1-3-6l14-23z' fill='%2393c5fd'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

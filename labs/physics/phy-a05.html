@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-A5 — Galvanometer Conversion (Ammeter / Voltmeter) | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-a05.css">
+</head>
+<body>
+  <!-- LabShell mounts the persistent top navigation bar here -->
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Conversion Mode & Galvanometer Spec Bar -->
+    <section class="phy-toolbar" aria-label="Conversion Mode and Parameters">
+      <div class="phy-toolbar-group">
+        <div class="pill-group" role="tablist" aria-label="Conversion mode">
+          <button type="button" class="pill is-active" id="tabAmmeter" role="tab" aria-selected="true" data-en="Convert to Ammeter" data-hi="Ammeter Banao">Convert to Ammeter</button>
+          <button type="button" class="pill" id="tabVoltmeter" role="tab" aria-selected="false" data-en="Convert to Voltmeter" data-hi="Voltmeter Banao">Convert to Voltmeter</button>
+        </div>
+
+        <label class="inline-field">
+          <span data-en="Range" data-hi="Range">Range</span>
+          <select id="rangeSelect" class="phy-select phy-select-sm" aria-label="Select desired meter range"></select>
+        </label>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false" title="Toggle ±1.5% Lab Noise">
+          <span class="dot" aria-hidden="true"></span>
+          <span>±1.5% Lab Noise</span>
+        </button>
+        <button type="button" id="btnKeyK" class="phy-toggle toggle-success" aria-pressed="true" title="Insert or remove battery plug key K">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="keyKLabel">Key K: Closed</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Wiring Safety Warning Banner (shown only on accidental wrong topology) -->
+    <div id="wiringAlert" class="wiring-alert hidden" role="alert" aria-live="assertive"></div>
+
+    <!-- Main Split Pane -->
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Step 2 Live Verification Circuit + Dual-Scale Meter Dials -->
+      <div class="phy-col">
+        <section class="card" aria-label="Live Verification Circuit">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step 2 · Live Verification Circuit" data-hi="Step 2 · Live Verification Circuit">Step 2 · Live Verification Circuit</h2>
+            <span class="badge badge-mono" id="circuitModeBadge">Ammeter (Series)</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="circuitCanvas" class="drag-surface" width="960" height="440" aria-label="Interactive galvanometer conversion verification circuit with draggable rheostat"></canvas>
+            <div class="apparatus-hint-pill" id="canvasHint" data-en="Drag rheostat wiper to sweep 5–6 readings" data-hi="5–6 readings ke liye rheostat wiper drag karein">Drag rheostat wiper to sweep 5–6 readings</div>
+          </div>
+
+          <!-- Precision Rheostat Controls -->
+          <div class="rheo-controls" aria-label="Rheostat sweep controls">
+            <div class="step-group">
+              <button type="button" class="step-btn" data-sweep="-0.15" aria-label="Decrease sweep 15 percent">−15%</button>
+              <button type="button" class="step-btn" data-sweep="-0.05" aria-label="Decrease sweep 5 percent">−5%</button>
+              <div class="readout-pill" aria-live="polite">
+                <span class="lbl" data-en="Sweep =" data-hi="Sweep =">Sweep =</span>
+                <span class="val" id="sweepPctVal">40%</span>
+              </div>
+              <button type="button" class="step-btn" data-sweep="0.05" aria-label="Increase sweep 5 percent">+5%</button>
+              <button type="button" class="step-btn" data-sweep="0.15" aria-label="Increase sweep 15 percent">+15%</button>
+            </div>
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Comparison" data-hi="+ Reading Darj Karein">+ Log Comparison</button>
+          </div>
+
+          <!-- Side-by-Side: Dual-Scale Converted Galvanometer & Standard Reference Meter -->
+          <div class="instrument-row">
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Converted Galvanometer" data-hi="Converted Galvanometer">Converted Galvanometer</span>
+                <span class="badge badge-mono" id="convBadge">Dual Scale</span>
+              </div>
+              <canvas id="convDialCanvas" width="360" height="210" aria-label="Dual-scale converted galvanometer showing divisions and A/V"></canvas>
+              <div class="meter-metrics">
+                <span>θ = <strong id="convDivVal">0.0 div</strong></span>
+                <span id="convReadVal">0.000 A</span>
+              </div>
+            </div>
+
+            <div class="instrument-box">
+              <div class="instrument-head">
+                <span class="instrument-title" data-en="Standard Reference Meter" data-hi="Standard Meter">Standard Reference Meter</span>
+                <span class="badge badge-mono" id="stdBadge">True Ref</span>
+              </div>
+              <canvas id="stdDialCanvas" width="360" height="210" aria-label="Standard reference ammeter or voltmeter"></canvas>
+              <div class="meter-metrics">
+                <span id="stdLabelText">I<sub>std</sub> = <strong id="stdReadVal">0.000 A</strong></span>
+                <span id="errReadVal">Err: 0.0%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Mode Procedure Checklist -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Step 1 Design Workbench + Observation Table -->
+      <div class="phy-col">
+        <!-- Step 1: Design & Wiring Workbench -->
+        <section class="card" aria-label="Step 1 Design Workbench">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step 1 · Design & Wiring Workbench" data-hi="Step 1 · Design & Wiring">Step 1 · Design & Wiring Workbench</h2>
+            <span class="badge badge-mono" id="igBadge">I_g = 1.50 mA</span>
+          </div>
+
+          <!-- Galvanometer Constants -->
+          <div class="design-grid">
+            <label class="design-field">
+              <span>G (Ω)</span>
+              <select id="galvGSelect" class="phy-select phy-select-sm" aria-label="Galvanometer resistance G">
+                <option value="40">40 Ω</option>
+                <option value="60" selected>60 Ω</option>
+                <option value="80">80 Ω</option>
+                <option value="100">100 Ω</option>
+              </select>
+            </label>
+            <label class="design-field">
+              <span>k (µA/div)</span>
+              <select id="galvKSelect" class="phy-select phy-select-sm" aria-label="Figure of merit k">
+                <option value="10">10 µA/div</option>
+                <option value="20">20 µA/div</option>
+                <option value="50" selected>50 µA/div</option>
+                <option value="100">100 µA/div</option>
+              </select>
+            </label>
+            <label class="design-field">
+              <span>Half-scale n</span>
+              <select id="galvNSelect" class="phy-select phy-select-sm" aria-label="Half-scale divisions n">
+                <option value="25">25 div</option>
+                <option value="30" selected>30 div</option>
+                <option value="50">50 div</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Calculated Target Resistance Card -->
+          <div class="calc-highlight">
+            <div class="calc-formula-row">
+              <span class="calc-tag" id="calcTag">Required Parallel Shunt (S)</span>
+              <span class="calc-val" id="calcRequiredVal">0.090 Ω</span>
+            </div>
+            <div class="calc-sub" id="calcFormulaText">S = (I_g · G) / (I_range − I_g)</div>
+          </div>
+
+          <!-- Shunt Wire Length Calculator (visible in Ammeter mode) -->
+          <div id="shuntWireBox" class="wire-length-box">
+            <div class="wire-row">
+              <label class="design-field">
+                <span data-en="Shunt Wire" data-hi="Shunt Wire">Shunt Wire</span>
+                <select id="shuntMatSelect" class="phy-select phy-select-sm" aria-label="Shunt wire material">
+                  <option value="manganin">Manganin (4.4×10⁻⁷ Ω·m)</option>
+                  <option value="constantan">Constantan (4.9×10⁻⁷ Ω·m)</option>
+                </select>
+              </label>
+              <label class="design-field">
+                <span data-en="d (mm)" data-hi="d (mm)">d (mm)</span>
+                <select id="shuntDiamSelect" class="phy-select phy-select-sm" aria-label="Shunt wire diameter">
+                  <option value="0.24">0.24 mm</option>
+                  <option value="0.32" selected>0.32 mm</option>
+                  <option value="0.42">0.42 mm</option>
+                  <option value="0.56">0.56 mm</option>
+                </select>
+              </label>
+            </div>
+            <div class="wire-len-readout">
+              <span>Wire length <strong>l = S·A / ρ =</strong></span>
+              <span class="mono-accent" id="shuntLengthVal">— cm</span>
+            </div>
+          </div>
+
+          <!-- Applied Component & Wiring Topology -->
+          <div class="applied-box">
+            <div class="applied-head">
+              <span id="appliedLabel">Applied Shunt S<sub>app</sub> = <strong id="appliedValText">0.090 Ω</strong></span>
+              <button type="button" id="btnUseExact" class="btn btn-secondary btn-sm" data-en="Use Exact Value" data-hi="Sahi Value Lagao">Use Exact Value</button>
+            </div>
+            <input type="range" id="appliedSlider" class="phy-slider" min="50" max="150" step="1" value="100" aria-label="Tune applied resistance as percentage of exact calculated value">
+            <div class="slider-labels">
+              <span>50% (Low)</span>
+              <span>100% (Exact)</span>
+              <span>150% (High)</span>
+            </div>
+
+            <div class="topology-row">
+              <span class="topo-lbl" data-en="Wiring:" data-hi="Wiring:">Wiring:</span>
+              <div class="pill-group" role="group" aria-label="Component wiring topology">
+                <button type="button" class="pill is-active" id="btnWireParallel" aria-pressed="true" data-en="Parallel (across G)" data-hi="Parallel (G ke across)">Parallel (across G)</button>
+                <button type="button" class="pill" id="btnWireSeries" aria-pressed="false" data-en="Series (with G)" data-hi="Series (G ke saath)">Series (with G)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Observation Table Card -->
+        <section class="card" aria-label="Verification Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Verification Table (Standard vs Converted)" data-hi="Verification Table">Verification Table (Standard vs Converted)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+
+          <div class="action-strip">
+            <button type="button" id="btnOpenViva" class="btn btn-secondary btn-sm" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary btn-sm" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Calibration Curve + Theory / Schematic -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Calibration Curve">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Calibration Curve (Converted vs Standard)" data-hi="Calibration Graph">Calibration Curve (Converted vs Standard)</h2>
+          <span class="badge badge-mono" id="meanErrBadge">Mean |Err| = —</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+        <p class="graph-note" id="graphNote">
+          Dashed green line represents ideal calibration (<strong>y = x</strong>). Points hugging the diagonal confirm accurate conversion.
+        </p>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula & Precautions</h2>
+          <span class="badge">Galvanometer</span>
+        </div>
+
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;">
+          A moving-coil galvanometer has full-scale deflection current <strong>I<sub>g</sub> = n · k</strong>. To convert it into an ammeter, a low resistance <strong>shunt (S)</strong> is connected in parallel. To convert it into a voltmeter, a high resistance <strong>multiplier (R<sub>s</sub>)</strong> is connected in series.
+        </p>
+
+        <div class="formula-box">
+          <div><strong>Full-scale current:</strong> I<sub>g</sub> = n × k</div>
+          <div><strong>Ammeter Shunt (∥):</strong> S = (I<sub>g</sub> × G) / (I − I<sub>g</sub>) &nbsp;|&nbsp; l = S·A/ρ</div>
+          <div><strong>Voltmeter Multiplier (series):</strong> R<sub>s</sub> = (V / I<sub>g</sub>) − G</div>
+        </div>
+
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Galvanometer conversion schematic"></div>
+
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shared Suite Modules -->
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <!-- PHY-A5 Simulation Engine -->
+  <script src="./phy-a05.js"></script>
+</body>
+</html>

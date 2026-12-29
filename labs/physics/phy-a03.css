@@ -1,0 +1,904 @@
+/* ============================================================================
+   PHY-A2 — Resistance of a Wire Using Metre Bridge
+   Lab-specific styles built on shared/theme.css tokens
+   Touch & Stylus First (>=44px hit targets) | Zero horizontal overflow
+   ============================================================================ */
+
+.phy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.phy-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.phy-select {
+  min-height: var(--tap-min);
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.phy-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.phy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.phy-toggle:hover {
+  border-color: var(--accent);
+}
+
+.phy-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.phy-toggle .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.phy-toggle[aria-pressed="true"] .dot {
+  background: var(--accent);
+}
+
+.phy-toggle.toggle-success[aria-pressed="true"] {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.phy-toggle.toggle-success[aria-pressed="true"] .dot {
+  background: var(--success);
+}
+
+.phy-toggle.toggle-warn[aria-pressed="true"] {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.phy-toggle.toggle-warn[aria-pressed="true"] .dot {
+  background: var(--warn);
+}
+
+/* Split layout adjustments */
+.phy-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .phy-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.phy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Apparatus Canvas Stage */
+.apparatus-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+#bridgeCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  cursor: grab;
+  touch-action: none;
+}
+
+#bridgeCanvas:active {
+  cursor: grabbing;
+}
+
+.apparatus-hint-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(23, 32, 46, 0.76);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 500;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+[data-theme="dark"] .apparatus-hint-pill {
+  background: rgba(15, 20, 28, 0.84);
+  border: 1px solid var(--border);
+}
+
+/* Fine Jockey Controls */
+.jockey-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.jockey-step-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.jockey-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.jockey-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.jockey-btn:active {
+  transform: scale(0.96);
+}
+
+.jockey-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+
+.jockey-readout .lbl {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+}
+
+.jockey-readout .val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Instrument Row: Galvanometer + Magnifier Loupe */
+.instrument-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .instrument-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.instrument-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.instrument-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.instrument-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.null-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  background: var(--surface);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.null-badge.is-null {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+}
+
+.null-badge.is-open {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+#galvCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 300 / 150;
+  border-radius: 6px;
+}
+
+.galv-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.galv-metrics strong {
+  color: var(--ink);
+}
+
+.loupe-mount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+}
+
+/* Resistance Box (Authentic Wood + Ebonite + Brass Plugs) */
+.rbox-housing {
+  background: linear-gradient(180deg, #2b2623 0%, #1d1a18 100%);
+  border: 4px solid var(--wood-dark);
+  border-radius: var(--radius);
+  padding: 14px 12px 12px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), var(--shadow-sm);
+  color: #f3efe6;
+}
+
+.rbox-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rbox-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e6c675;
+}
+
+.rbox-total {
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(230, 198, 117, 0.35);
+}
+
+.plug-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .plug-grid {
+    gap: 8px;
+  }
+}
+
+.plug-key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 162, 63, 0.45);
+  background: linear-gradient(180deg, #b89132 0%, #8e6c1e 100%);
+  color: #17140d;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #5b4310;
+}
+
+.plug-key:hover {
+  filter: brightness(1.06);
+}
+
+.plug-key:active {
+  transform: translateY(1px);
+}
+
+.plug-key .plug-hole {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #555, #111 72%);
+  border: 2px solid #e6c675;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s ease;
+}
+
+.plug-key .plug-hole::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #7c5c19, #2b1d07 80%);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.plug-key .plug-ohm {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.plug-key .plug-state {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+/* Unplugged = Resistance ACTIVE in circuit */
+.plug-key[aria-pressed="true"] {
+  background: linear-gradient(180deg, #3c342f 0%, #26201c 100%);
+  border-color: #f59e0b;
+  color: #fde68a;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(245, 158, 11, 0.25);
+  transform: translateY(2px);
+}
+
+.plug-key[aria-pressed="true"] .plug-hole {
+  background: #0d0d0f;
+  border-color: #f59e0b;
+}
+
+.plug-key[aria-pressed="true"] .plug-hole::after {
+  transform: scale(0.15);
+  opacity: 0;
+}
+
+.rbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rbox-actions .btn {
+  flex: 1 1 120px;
+}
+
+/* Circuit Action Strip */
+.action-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.action-strip .btn-primary {
+  flex: 2 1 180px;
+}
+
+.action-strip .btn-secondary {
+  flex: 1 1 130px;
+}
+
+/* Guided Step Checklist */
+.guide-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.guide-step.is-done {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.guide-step.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.step-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: transparent;
+}
+
+.guide-step.is-done .step-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.guide-step.is-active .step-check {
+  border-color: var(--accent);
+}
+
+/* Optional Resistivity / Screw Gauge Drawer */
+.resistivity-panel {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.resistivity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.metric-chip {
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.metric-chip .k {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.metric-chip .v {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Live Stats Strip */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 480px) {
+  .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stat-tile {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.stat-tile .k {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  display: block;
+}
+
+.stat-tile .v {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+  margin-top: 1px;
+}
+
+.stat-tile.is-accent .v {
+  color: var(--accent);
+}
+
+.stat-tile.is-success .v {
+  color: var(--success);
+}
+
+/* Bottom Row: Graph + Theory/Formula */
+.phy-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 980px) {
+  .phy-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plot-mount {
+  width: 100%;
+  min-height: 290px;
+}
+
+.formula-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+.precautions-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.precautions-list li {
+  margin-bottom: 5px;
+}
+
+.circuit-mini-wrap {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: center;
+}
+
+.circuit-mini-wrap svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+/* Keep table wrappers safely scrollable inside card without body overflow */
+.obs-table-host {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Subtle pulsing ring for guided next target */
+@keyframes guidePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(29, 78, 216, 0); }
+}
+
+[data-mode="guided"] .guide-target {
+  animation: guidePulse 2s ease-in-out infinite;
+  border-color: var(--accent) !important;
+}
+
+@media (max-width: 520px) {
+  .apparatus-hint-pill {
+    position: static;
+    display: block;
+    border-radius: 0;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+    backdrop-filter: none;
+  }
+  [data-theme="dark"] .apparatus-hint-pill {
+    background: var(--surface-2);
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .jockey-step-group {
+    width: 100%;
+    justify-content: center;
+  }
+  .jockey-readout {
+    order: -1;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  .jockey-btn {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .phy-toolbar {
+    padding: 10px;
+  }
+  .phy-select {
+    width: 100%;
+  }
+  .phy-toolbar-group {
+    width: 100%;
+  }
+  .phy-toggle {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+  }
+  .jockey-controls {
+    justify-content: center;
+  }
+}
+
+/* ============================================================================
+   PHY-A3 Specific Styles — Series & Parallel Wiring Selector + Law Verification
+   ============================================================================ */
+.wiring-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  .wiring-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wiring-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.wiring-btn:hover {
+  border-color: var(--accent);
+}
+
+.wiring-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.wiring-btn .sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.wiring-btn[aria-pressed="true"] .sub {
+  color: var(--accent);
+}
+
+.verify-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (max-width: 520px) {
+  .verify-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.verify-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.verify-card.is-pass {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.verify-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.verify-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.verify-vals {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.verify-vals strong {
+  color: var(--ink);
+}
+
+.tag-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+.mode-chip.has-data {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}

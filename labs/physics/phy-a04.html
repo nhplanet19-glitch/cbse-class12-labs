@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="guided" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>PHY-A4 — Galvanometer Resistance (Half-Deflection) &amp; Figure of Merit | CBSE Class 12 Virtual Labs</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="./phy-a04.css">
+</head>
+<body>
+  <div id="labHeader"></div>
+
+  <main class="lab-main">
+    <!-- Top Control Toolbar -->
+    <section class="phy-toolbar" aria-label="Experiment Configuration">
+      <div class="phy-toolbar-group">
+        <label for="galvPreset" class="sr-only">Galvanometer Preset</label>
+        <select id="galvPreset" class="phy-select" aria-label="Select galvanometer preset">
+          <option value="g80">Galvanometer: G = 80 Ω, k = 20 μA/div</option>
+          <option value="g60">Galvanometer: G = 60 Ω, k = 25 μA/div</option>
+          <option value="g100">Galvanometer: G = 100 Ω, k = 18 μA/div</option>
+          <option value="random">Exam Unknown (Random G &amp; k)</option>
+        </select>
+      </div>
+
+      <div class="phy-toolbar-group">
+        <button type="button" id="btnNoise" class="phy-toggle toggle-warn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-en="±1.5% Lab Noise" data-hi="±1.5% Lab Noise">±1.5% Lab Noise</span>
+        </button>
+        <button type="button" id="btnKey1" class="phy-toggle toggle-success" aria-pressed="true">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="key1Label">Key K₁ (Main): Closed</span>
+        </button>
+        <button type="button" id="btnKey2" class="phy-toggle" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="key2Label">Key K₂ (Shunt): Open</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="phy-split">
+      <!-- LEFT COLUMN: Live Two-Key Circuit Canvas + Large Analog Galvanometer -->
+      <div class="phy-col">
+        <section class="card" aria-label="Half-Deflection Circuit Bench">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Half-Deflection Circuit (E = 2.0 V)" data-hi="Half-Deflection Circuit Bench">Half-Deflection Circuit (E = 2.0 V)</h2>
+            <span class="badge" id="circuitModeBadge">K₁ ON · K₂ OFF</span>
+          </div>
+
+          <div class="apparatus-wrap">
+            <canvas id="circuitCanvas" width="960" height="540" aria-label="Interactive two-key half-deflection galvanometer circuit"></canvas>
+          </div>
+
+          <!-- Large Zero-Center Analog Galvanometer -->
+          <div class="galv-panel">
+            <div class="galv-head">
+              <span class="galv-title" data-en="Zero-Center Galvanometer (±30 div)" data-hi="Galvanometer Scale (±30 div)">Zero-Center Galvanometer (±30 div)</span>
+              <span class="status-badge" id="galvStatusBadge">READY</span>
+            </div>
+            <canvas id="galvCanvas" width="420" height="200" aria-label="Analog zero-center galvanometer dial"></canvas>
+            <div class="galv-metrics">
+              <span>Live θ = <strong id="galvDeflection">0.0 div</strong></span>
+              <span>Target θ/2 = <strong id="targetHalf">—</strong></span>
+              <span>I<sub>g</sub> = <strong id="galvCurrent">0.0 μA</strong></span>
+            </div>
+            <div id="peggedBanner" class="pegged-banner hidden" role="alert">
+              PEGGED! Deflection exceeds 30 div — Increase High Resistance R first!
+            </div>
+          </div>
+        </section>
+
+        <!-- Guided Mode Procedure Checklist -->
+        <section class="card callout-guide" id="guidedCard" aria-label="Guided Procedure Checklist">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Step-by-Step Guide" data-hi="Kaise Karein (Step-by-Step)">Step-by-Step Guide</h2>
+            <span class="badge" id="guideProgressBadge">0 / 5 done</span>
+          </div>
+          <ul class="guide-list" id="guideList"></ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Dual Resistance Plug Boxes + Actions + Observation Table -->
+      <div class="phy-col">
+        <section class="card" aria-label="High Resistance Box R">
+          <div class="card-header">
+            <h2 class="card-title" data-en="High Resistance Box (R)" data-hi="High Resistance Box (R)">High Resistance Box (R)</h2>
+            <span class="badge" data-en="Series with G" data-hi="G ke series mein">Series with G</span>
+          </div>
+          <div class="rbox-housing">
+            <div class="rbox-top-bar">
+              <span class="rbox-label">High Plug Box (R)</span>
+              <span class="rbox-total" id="rBoxTotal">R = 4000 Ω</span>
+            </div>
+            <div class="plug-grid" id="rPlugGrid" role="group" aria-label="High resistance box plug keys"></div>
+            <div class="rbox-actions">
+              <button type="button" id="btnRReset" class="btn btn-ghost btn-sm" style="color:#f3efe6;border-color:rgba(255,255,255,0.22);" data-en="Set R = 0 Ω" data-hi="R = 0 Ω">Set R = 0 Ω</button>
+              <button type="button" id="btnRSuggest" class="btn btn-ghost btn-sm" style="color:#fde68a;border-color:rgba(245,158,11,0.4);" data-en="Safe R (θ ≈ 24 div)" data-hi="Safe R set karein">Safe R (θ ≈ 24 div)</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Low Shunt Resistance Box S">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Shunt Resistance Box (S)" data-hi="Shunt Box (S)">Shunt Resistance Box (S)</h2>
+            <span class="badge" data-en="Parallel via K₂" data-hi="K₂ ke through parallel">Parallel via K₂</span>
+          </div>
+          <div class="rbox-housing shunt-box">
+            <div class="rbox-top-bar">
+              <span class="rbox-label">Low Shunt Box (S)</span>
+              <span class="rbox-total" id="sBoxTotal">S = 80 Ω</span>
+            </div>
+            <div class="plug-grid" id="sPlugGrid" role="group" aria-label="Shunt resistance box plug keys"></div>
+            <div class="rbox-actions">
+              <button type="button" id="btnSReset" class="btn btn-ghost btn-sm" style="color:#f3efe6;border-color:rgba(255,255,255,0.22);" data-en="Set S = 0 Ω" data-hi="S = 0 Ω">Set S = 0 Ω</button>
+              <button type="button" id="btnSaveTheta" class="btn btn-ghost btn-sm" style="color:#93c5fd;border-color:rgba(147,197,253,0.4);" data-en="Lock θ (K₂ Open)" data-hi="θ Save karein (K₂ Open)">Lock θ (K₂ Open)</button>
+            </div>
+          </div>
+
+          <!-- Live Calculated Strip -->
+          <div class="stats-strip">
+            <div class="stat-tile is-accent">
+              <span class="k">Locked θ</span>
+              <span class="v" id="statTheta">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">Current θ′</span>
+              <span class="v" id="statThetaPrime">0.0</span>
+            </div>
+            <div class="stat-tile is-success">
+              <span class="k">G = RS/(R−S)</span>
+              <span class="v" id="statCalcG">—</span>
+            </div>
+            <div class="stat-tile">
+              <span class="k">k (μA/div)</span>
+              <span class="v" id="statCalcK">—</span>
+            </div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" id="btnLogReading" class="btn btn-primary" data-en="+ Log Reading" data-hi="+ Reading Darj Karein">+ Log Reading</button>
+            <button type="button" id="btnOpenViva" class="btn btn-secondary" data-en="Viva Q&As" data-hi="Viva Sawaal">Viva Q&As</button>
+            <button type="button" id="btnOpenRecord" class="btn btn-secondary" data-en="Print Record" data-hi="Practical File">Print Record</button>
+          </div>
+        </section>
+
+        <!-- Observation Table -->
+        <section class="card" aria-label="Observation Table">
+          <div class="card-header">
+            <h2 class="card-title" data-en="Observation Table (NCERT Format)" data-hi="Observation Table">Observation Table (NCERT Format)</h2>
+            <span class="badge" id="readingCountBadge">0 readings</span>
+          </div>
+          <div id="obsTableMount" class="obs-table-host"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row: 1/θ vs R Plot + Theory & Precautions -->
+    <div class="phy-bottom-grid">
+      <section class="card" aria-label="Scientific Graph">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Linear Plot: 1/θ vs R" data-hi="Graph: 1/θ vs R">Linear Plot: 1/θ vs R</h2>
+          <span class="badge">Slope = k / E</span>
+        </div>
+        <div id="plotMount" class="plot-mount"></div>
+      </section>
+
+      <section class="card" aria-label="Theory, Formula and Precautions">
+        <div class="card-header">
+          <h2 class="card-title" data-en="Theory, Formula & Precautions" data-hi="Theory, Formula aur Savdhaniyan">Theory, Formula & Precautions</h2>
+          <span class="badge">Half-Deflection</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin:0;" id="theorySummary"></p>
+        <div class="formula-box">
+          <div><strong>Resistance</strong>: &nbsp;G = (R × S) / (R − S) &nbsp;≈ S (when R ≫ S)</div>
+          <div><strong>Figure of Merit</strong>: &nbsp;k = E / [(R + G) × θ] &nbsp;(A/div)</div>
+        </div>
+        <div class="circuit-mini-wrap" id="circuitMiniWrap" aria-label="Half-deflection circuit diagram"></div>
+        <ul class="precautions-list" id="precautionsList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/lab-shell.js"></script>
+  <script src="../../shared/obs-table.js"></script>
+  <script src="../../shared/plot-engine.js"></script>
+  <script src="../../shared/vernier-loupe.js"></script>
+  <script src="../../shared/viva-drawer.js"></script>
+  <script src="../../shared/record-exporter.js"></script>
+  <script src="./phy-a04.js"></script>
+</body>
+</html>

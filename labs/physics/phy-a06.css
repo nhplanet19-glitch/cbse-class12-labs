@@ -1,0 +1,721 @@
+/* ============================================================================
+   PHY-A6 — Frequency of AC Mains Using a Sonometer
+   Lab-specific styles built on shared/theme.css tokens
+   Touch & Stylus First (>=44px hit targets) | Zero horizontal overflow
+   ============================================================================ */
+
+.phy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.phy-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.phy-toolbar .pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.phy-toolbar .pill,
+.phy-bottom-grid .pill {
+  min-height: var(--tap-min);
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.phy-select {
+  min-height: var(--tap-min);
+  max-width: 100%;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.phy-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.phy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.phy-toggle:hover {
+  border-color: var(--accent);
+}
+
+.phy-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.phy-toggle .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.phy-toggle[aria-pressed="true"] .dot {
+  background: var(--accent);
+}
+
+.phy-toggle.toggle-success[aria-pressed="true"] {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.phy-toggle.toggle-success[aria-pressed="true"] .dot {
+  background: var(--success);
+}
+
+.phy-toggle.toggle-warn[aria-pressed="true"] {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.phy-toggle.toggle-warn[aria-pressed="true"] .dot {
+  background: var(--warn);
+}
+
+/* Split layout */
+.phy-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .phy-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.phy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Warning Banner (Brass + Electromagnet) */
+.warn-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--danger);
+  background: var(--danger-soft, rgba(220, 38, 38, 0.1));
+  color: var(--danger);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+/* Apparatus Canvas Stage */
+.apparatus-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+#sonometerCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 460;
+  cursor: grab;
+  touch-action: none;
+}
+
+#sonometerCanvas:active {
+  cursor: grabbing;
+}
+
+/* Hint strip placed BELOW canvas so it never obscures apparatus or dials */
+.apparatus-hint-strip {
+  margin-top: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Hanging Mass Selector Bar */
+.mass-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.mass-bar-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.mass-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mass-btn {
+  min-width: 62px;
+  min-height: var(--tap-min);
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.mass-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mass-btn:active {
+  transform: scale(0.96);
+}
+
+.mass-btn.is-active {
+  background: linear-gradient(180deg, #d4a644 0%, #a97c1e 100%);
+  border-color: #7c5812;
+  color: #1c1507;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Fine Bridge Length Controls */
+.bridge-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.bridge-step-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.step-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.step-btn:active {
+  transform: scale(0.96);
+}
+
+.length-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  align-items: center;
+}
+
+.length-readout .lbl {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+}
+
+.length-readout .val {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bridge-step-group .btn {
+  min-height: var(--tap-min);
+}
+
+/* Instrument Row: Lorentzian Resonance Meter + Wire Specs */
+.instrument-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 680px) {
+  .instrument-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.instrument-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.instrument-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.instrument-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.res-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  background: var(--surface);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.res-badge.is-near {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.res-badge.is-peak {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+}
+
+#resonanceCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 150;
+  border-radius: 6px;
+}
+
+.res-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.res-metrics strong {
+  color: var(--ink);
+}
+
+.wire-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spec-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.spec-chip .k {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.spec-chip .v {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Right Column: Stats + Capture + Actions */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .stats-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.stat-tile .k {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-tile .v {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stat-tile.is-accent {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stat-tile.is-accent .v {
+  color: var(--accent);
+}
+
+.stat-tile.is-success {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.stat-tile.is-success .v {
+  color: var(--success);
+}
+
+.capture-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.capture-strip .btn {
+  min-height: var(--tap-min);
+  width: 100%;
+}
+
+.action-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.action-strip .btn {
+  min-height: var(--tap-min);
+  flex: 1 1 120px;
+}
+
+.trial-helper {
+  margin: 10px 0 0;
+  font-size: 0.79rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+/* Observation Table Host */
+.obs-table-host {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.obs-table-host .btn,
+.obs-table-host button {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+}
+
+.table-footnote {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Bottom Grid: Plot + Theory */
+.phy-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .phy-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plot-mount {
+  width: 100%;
+  min-width: 0;
+  min-height: 290px;
+}
+
+.theory-copy {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.formula-box {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+.circuit-mini-wrap {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+.circuit-mini-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Guided Checklist */
+.guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.guide-item.is-done {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--ink);
+}
+
+.guide-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.guide-item.is-done .guide-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+/* Precautions List */
+.precautions-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.precautions-list li + li {
+  margin-top: 4px;
+}
+
+/* Utility */
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 520px) {
+  .phy-toolbar {
+    padding: 10px;
+  }
+  .phy-select {
+    width: 100%;
+  }
+  .mass-btn {
+    flex: 1 1 56px;
+  }
+  .bridge-controls {
+    padding: 10px;
+  }
+  .bridge-step-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .length-readout {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+  .step-btn {
+    flex: 1 1 0;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .bridge-step-group .btn {
+    flex: 1 1 120px;
+  }
+}
